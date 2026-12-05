@@ -1,0 +1,18 @@
+/* RTL & Unicode script adjustments for Arabic (ar) and Kurdish Sorani (ckb) */
+html[lang="ar"],
+html[lang="ckb"] {
+  font-family: var(--font-arabic), var(--font-sans);
+}
+
+html[dir="rtl"] .nav-links {
+  margin-inline-start: 0;
+}
+
+html[dir="rtl"] .brand-mark-row {
+  flex-direction: row-reverse;
+}
+
+html[dir="rtl"] .hero-actions,
+html[dir="rtl"] .toolbar-controls {
+  flex-wrap: wrap;
+}

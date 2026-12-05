@@ -1,0 +1,103 @@
+<!-- pages/communication/email-settings.html -->
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Email Settings — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — Email Settings</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="./inbox.html">Inbox &amp; Approvals</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container" style="max-width: 680px;">
+        <div class="card">
+          <h1 style="margin-top: 0;">Communication Method &amp; OAuth Account</h1>
+          <p style="color: var(--text-secondary);">
+            Choose Option A (Customer's own email via OAuth—never enter email passwords), Option B
+            (IRONCREST GLOBAL email), or Option C (Combined).
+          </p>
+          <form id="comm-settings-form">
+            <p>
+              <label>Communication Mode<br />
+                <select id="email-mode" style="width: 100%; padding: 0.5rem;">
+                  <option value="customer_email">Option A — Customer's Own Email</option>
+                  <option value="ironcrest_email">Option B — IRONCREST GLOBAL Email</option>
+                  <option value="combined">Option C — Combined Communication</option>
+                </select>
+              </label>
+            </p>
+            <p>
+              <label>Connected Provider<br />
+                <select id="email-provider" style="width: 100%; padding: 0.5rem;">
+                  <option value="gmail">Gmail (OAuth)</option>
+                  <option value="google_workspace">Google Workspace (OAuth)</option>
+                  <option value="microsoft_365">Outlook / Microsoft 365 (OAuth)</option>
+                  <option value="ironcrest_mail">IRONCREST GLOBAL Dedicated Mail</option>
+                </select>
+              </label>
+            </p>
+            <p>
+              <label>Connected Account Address<br />
+                <input id="account-email" type="email" placeholder="buyer@company.com or rfq@ironcrest.invalid" style="width: 100%; padding: 0.5rem;" />
+              </label>
+            </p>
+            <button class="btn btn-primary" type="submit">Save Communication Settings</button>
+          </form>
+          <p id="comm-status" style="margin-top: 0.75rem;"></p>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { getCommunicationOverview, saveEmailSettings } from "../../assets/js/modules/communication.js";
+      import { APP_CONFIG } from "../../assets/js/config.js";
+
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      const statusEl = document.getElementById("comm-status");
+
+      try {
+        const data = await getCommunicationOverview(orgId);
+        document.getElementById("email-mode").value = data.emailMode || "combined";
+        if (data.integrations?.[0]) {
+          document.getElementById("email-provider").value = data.integrations[0].provider;
+          document.getElementById("account-email").value = data.integrations[0].account_email;
+        }
+      } catch (err) {
+        statusEl.textContent = err.message;
+      }
+
+      document.getElementById("comm-settings-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await saveEmailSettings(
+            {
+              email_mode: document.getElementById("email-mode").value,
+              provider: document.getElementById("email-provider").value,
+              account_email: document.getElementById("account-email").value.trim() || null,
+              status: "connected"
+            },
+            orgId
+          );
+          statusEl.textContent = "Communication settings saved.";
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+    </script>
+  </body>
+</html>

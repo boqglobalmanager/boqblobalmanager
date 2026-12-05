@@ -1,0 +1,56 @@
+{
+  "brand": {
+    "name": "IRONCREST GLOBAL",
+    "tagline": "Intelligente Globale Beschaffung"
+  },
+  "nav": {
+    "home": "Startseite",
+    "howItWorks": "Funktionsweise",
+    "industries": "Branchen",
+    "aiProcurement": "KI-Beschaffung",
+    "pricing": "Preise",
+    "login": "Anmelden",
+    "register": "Registrieren",
+    "dashboard": "Dashboard"
+  },
+  "controls": {
+    "languageLabel": "Sprache",
+    "themeLabel": "Design",
+    "themeLight": "Hell",
+    "themeDark": "Dunkel",
+    "menuToggle": "Navigationsmenü umschalten"
+  },
+  "hero": {
+    "badge": "B2B-Unternehmensbeschaffung & Lieferanten-Intelligence",
+    "title": "Globale Lieferanten Finden und Ausschreibungen Präzise Steuern",
+    "subtitle": "IRONCREST GLOBAL unterstützt Handelsunternehmen, Bauunternehmen, Hersteller und Konzerne dabei, Einkaufsanforderungen zu strukturieren, Angebote zu vergleichen und Freigaben abzusichern.",
+    "primaryCta": "Unternehmen Registrieren",
+    "secondaryCta": "Demo Anfordern"
+  },
+  "homePreview": {"prepareSupplier":"Lieferanten-E-Mail und Schreiben vorbereiten","kicker":"Beschaffungsarbeitsplatz","title":"Beschaffungsprozess","reviewed":"Menschlich geprüft","boqTitle":"BOQ-Anforderungen","boqDesc":"Positionen, Spezifikationen, Mengen","supplierTitle":"Lieferantenrecherche","supplierDesc":"Öffentliche Quellen und Belege","quoteTitle":"Angebotsprüfung","quoteDesc":"Preis, Konditionen, Lieferung, Konformität","rfqDraft":"RFQ-Entwurf","approval":"Die Freigabe bleibt bei Ihrem Team","ariaLabel":"Illustrative Vorschau des Beschaffungsprozesses"},
+  "homeAccount": {"signedIn":"Angemeldet: {email}","openDashboard":"Dashboard für {email} öffnen","loggingOut":"Abmeldung läuft…","logoutError":"Abmeldung fehlgeschlagen. Bitte versuchen Sie es erneut."},
+  "workflow": {
+    "title": "Durchgängiger Beschaffungsprozess",
+    "step1Title": "1. Anforderungen & Leistungsverzeichnisse (BOQ) Definieren",
+    "step1Desc": "Erfassen Sie technische Spezifikationen, Mengen und Lieferziele mit vollständiger Quellennachvollziehbarkeit.",
+    "step2Title": "2. Lieferanten Entdecken & Verifizieren",
+    "step2Desc": "Filtern Sie globale Lieferanten nach Region, Branche und Verifizierungsnachweisen — eine Website allein gilt niemals als Verifizierung.",
+    "step3Title": "3. Angebote & Einstandskosten Vergleichen",
+    "step3Desc": "Bewerten Sie Stückpreise, Zahlungsbedingungen, Lieferzeiten und Zölle mit verpflichtender menschlicher Freigabe vor dem Versand."
+  },
+  "industries": {
+    "title": "Entwickelt für Globale Industrie- und Handelssektoren",
+    "subtitle": "Baustoffe, Industriemaschinen, Medizintechnik, Öl und Gas, Landwirtschaft, Lebensmittel, Verpackung, Automobil, IT sowie durch Administratoren erweiterbare Kategorien."
+  },
+  "sampleNotice": {
+    "badge": "Illustrative Workflow-Vorschau",
+    "quote": "Beispielablauf: Laden Sie ein Leistungsverzeichnis hoch, extrahieren Sie Artikelbeschreibungen, Spezifikationen, Mengen und weitere Anforderungen, recherchieren Sie Lieferanten anhand öffentlicher Quellen und vergleichen Sie anschließend schriftliche Angebote. RFQ-Entwürfe müssen von Ihrem Einkaufsteam geprüft und freigegeben werden.",
+    "author": "Illustratives Produktbeispiel — kein Kundenbericht und kein verifiziertes Lieferantenangebot."
+  },
+  "footer": {
+    "rights": "Alle Rechte vorbehalten.",
+    "privacy": "Datenschutzrichtlinie",
+    "terms": "Allgemeine Geschäftsbedingungen",
+    "contact": "Kontakt"
+  }
+}

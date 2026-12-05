@@ -1,0 +1,56 @@
+{
+  "brand": {
+    "name": "IRONCREST GLOBAL",
+    "tagline": "智能全球采购平台"
+  },
+  "nav": {
+    "home": "首页",
+    "howItWorks": "运作方式",
+    "industries": "覆盖行业",
+    "aiProcurement": "AI 采购",
+    "pricing": "定价方案",
+    "login": "登录",
+    "register": "立即注册",
+    "dashboard": "工作台"
+  },
+  "controls": {
+    "languageLabel": "语言",
+    "themeLabel": "主题",
+    "themeLight": "浅色",
+    "themeDark": "深色",
+    "menuToggle": "切换导航菜单"
+  },
+  "hero": {
+    "badge": "企业级 B2B 采购与全球供应商情报",
+    "title": "精准发掘全球供应商并高效管理询价流程",
+    "subtitle": "IRONCREST GLOBAL 助力国际贸易商、工程承包商、制造商及大型企业梳理采购需求、对比供应商报价并严格管控每一项审批环节。",
+    "primaryCta": "注册企业账户",
+    "secondaryCta": "预约演示"
+  },
+  "homePreview": {"prepareSupplier":"准备供应商邮件和函件","kicker":"采购工作区","title":"采购流程","reviewed":"人工审核","boqTitle":"BOQ 需求","boqDesc":"项目、规格、数量","supplierTitle":"供应商调研","supplierDesc":"公开来源和证据","quoteTitle":"报价审核","quoteDesc":"价格、条款、交付、合规性","rfqDraft":"询价草稿","approval":"审批权由您的团队保留","ariaLabel":"采购流程示例预览"},
+  "homeAccount": {"signedIn":"已登录：{email}","openDashboard":"打开 {email} 的仪表板","loggingOut":"正在退出…","logoutError":"退出失败，请重试。"},
+  "workflow": {
+    "title": "端到端全流程采购管理",
+    "step1Title": "1. 明确采购需求与工程量清单 (BOQ)",
+    "step1Desc": "完整记录技术规格、采购数量与交付目的地，并保留清晰的原始数据溯源。",
+    "step2Title": "2. 全球供应商发掘与核验",
+    "step2Desc": "按国家地区、所属行业与核验证据筛选供应商，绝不仅凭网站存在即认定为已验证。",
+    "step3Title": "3. 报价对比与到岸成本核算",
+    "step3Desc": "综合评估单价、付款条款、交货周期与关税费用，并在对外发送前执行严格的人工审批机制。"
+  },
+  "industries": {
+    "title": "服务于多元化的全球商业与工业领域",
+    "subtitle": "涵盖建筑材料、工业机械、医疗设备、油气装备、农产品、食品饮料、包装材料、汽车配件、IT 产品服务及管理员可扩展的新增品类。"
+  },
+  "sampleNotice": {
+    "badge": "工作流程示例预览",
+    "quote": "示例流程：上传 BOQ，提取项目描述、规格、数量及其他要求；通过公开来源查找供应商；然后比较收到的书面报价。询价草稿仍须由您的采购团队审核和批准。",
+    "author": "产品示例说明——并非客户评价或经核实的供应商报价。"
+  },
+  "footer": {
+    "rights": "版权所有。",
+    "privacy": "隐私政策",
+    "terms": "服务条款",
+    "contact": "联系我们"
+  }
+}

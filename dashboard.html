@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Procurement Workspace — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="./assets/css/variables.css" />
+    <link rel="stylesheet" href="./assets/css/themes.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <link rel="stylesheet" href="./assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="./index.html">
+          <div>
+            <div class="brand-title" data-i18n="brand.name">IRONCREST GLOBAL</div>
+            <div class="brand-tagline" data-i18n="nav.dashboard">Dashboard</div>
+          </div>
+        </a>
+        <div class="toolbar-controls">
+          <select id="locale-select" class="control-select" aria-label="Language"></select>
+          <select id="theme-select" class="control-select" aria-label="Theme">
+            <option value="light" data-i18n="controls.themeLight">Light</option>
+            <option value="dark" data-i18n="controls.themeDark">Dark</option>
+          </select>
+          <button id="sign-out-btn" class="btn btn-secondary" type="button" data-i18n="dashboard.signOut">Sign Out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <p id="workspace-banner" class="card" style="padding: 0.9rem 1.2rem; margin-bottom: 1.5rem;" data-i18n="dashboard.loading">
+          Loading active organization session...
+        </p>
+
+        <div class="grid-3">
+          <section class="card">
+            <h3 data-i18n="dashboard.projects">1. Procurement Project</h3>
+            <form id="project-form">
+              <p><input id="proj-ref" type="text" placeholder="Ref Code (e.g. PRJ-2026-01)" data-i18n-placeholder="dashboard.refCode" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="proj-title" type="text" placeholder="Project Title" data-i18n-placeholder="dashboard.projectTitle" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><label>Target Country<br /><select id="proj-countries" required style="width: 100%; padding: 0.45rem;"><option value="">Select target country</option></select></label></p>
+              <p><label>Delivery City<br /><input id="proj-city" type="text" placeholder="City where BOQ items must be delivered" required style="width:100%;padding:0.45rem;" /></label></p>
+              <button class="btn btn-primary" type="submit" data-i18n="dashboard.createProject">Create Project</button>
+            </form>
+            <ul id="projects-list" style="padding-inline-start: 1.1rem; margin-top: 0.75rem;"></ul>
+          </section>
+
+          <section id="boq-section" class="card" style="grid-column: span 2;">
+            <h3 data-i18n="dashboard.boq">2. Build &amp; Review BOQ</h3>
+            <p id="boq-workflow-status" style="padding:0.75rem; background:var(--surface-alt); border-radius:6px;"><strong>Step 1:</strong> Add items manually or upload an Excel/PDF BOQ.</p>
+            <p><label><strong>BOQ Delivery Project</strong><br /><select id="boq-project-select" style="width:100%;padding:0.45rem;"><option value="">Create or select a project with a delivery city and country</option></select></label></p>
+
+            <div style="display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem;">
+              <form id="boq-item-form">
+                <input id="boq-edit-id" type="hidden" />
+                <p><label>Item #<br /><input id="boq-code" type="text" placeholder="e.g. 1.1" required style="width:100%; padding:0.45rem;" /></label></p>
+                <p><label>Description<br /><input id="boq-desc" type="text" placeholder="Item description" required style="width:100%; padding:0.45rem;" /></label></p>
+                <p><label>Technical property / specification<br /><input id="boq-spec" type="text" placeholder="Grade, standard, size, capacity" required style="width:100%; padding:0.45rem;" /></label></p>
+                <p><label>Additional item details / notes<br /><textarea id="boq-notes" rows="2" placeholder="Brand, model, material, finish, certificates, packaging, or other item requirements" style="width:100%; padding:0.45rem;"></textarea></label></p>
+                <p style="display:flex; gap:0.5rem;"><span style="width:50%;"><label>Quantity<br /><input id="boq-qty" type="number" step="any" min="0.0001" required style="width:100%; padding:0.45rem;" /></label></span><span style="width:50%;"><label>Unit<br /><input id="boq-unit" type="text" placeholder="tons, pcs, m" required style="width:100%; padding:0.45rem;" /></label></span></p>
+                <p><label>BOQ Date<br /><input id="boq-date" type="date" required style="width:100%; padding:0.45rem;" /></label></p>
+                <div style="display:flex; gap:0.5rem; flex-wrap:wrap;"><button id="boq-save-btn" class="btn btn-primary" type="submit">Add BOQ Item</button><button id="boq-cancel-edit" class="btn btn-secondary" type="button" hidden>Cancel Edit</button><button id="boq-export-btn" class="btn btn-secondary" type="button">Export CSV</button></div>
+              </form>
+
+              <div>
+                <label><strong>Upload BOQ file</strong><br /><input id="boq-csv-file" type="file" accept=".csv,.xlsx,.xls,.pdf" style="width:100%; margin-top:0.35rem;" /></label>
+                <p style="font-size:0.82rem; color:var(--text-secondary);">BOQ uploads are analyzed for item descriptions, specifications, quantities, units, prices, and other item-related details. Review extracted items before using them.</p>
+                <p id="boq-import-status" style="font-size:0.88rem;"></p>
+                <button id="continue-to-correspondence-btn" class="btn btn-primary" type="button" hidden>Continue to Supplier Email &amp; Letter</button>
+              </div>
+            </div>
+
+            <hr style="margin:1rem 0;" />
+            <h4>BOQ Items <span id="boq-item-count">(0)</span></h4>
+            <div id="boq-items-list" style="max-height:320px; overflow:auto;"></div>
+            <div style="display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap; margin-top:0.75rem;">
+              <span id="boq-selected-count" style="font-size:0.88rem; color:var(--text-secondary);">Selected: 0 items</span>
+              <button id="boq-search-suppliers-btn" class="btn btn-primary" type="button" disabled>Search Internet for Selected BOQ Items</button>
+              <button id="prepare-supplier-package-btn" class="btn btn-secondary" type="button" disabled>Prepare Supplier Email + Letter</button>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3 data-i18n="dashboard.supplierRfq">3. Supplier &amp; RFQ</h3>
+            <form id="supplier-search-form">
+              <p><label>Supplier Countries (maximum 4)<br /><span style="display:flex; gap:0.45rem;"><select id="supplier-countries" style="flex:1; padding:0.45rem;"><option value="">Choose a supplier country</option></select><button id="supplier-country-add" type="button" class="btn btn-secondary">Add</button></span></label></p>
+              <p id="supplier-country-count" style="margin:0.25rem 0; font-size:0.85rem;">Selected: 0 / 4</p>
+              <div id="supplier-country-selections" style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.75rem;"></div>
+              <p><input id="supplier-search-query" type="text" placeholder="Item or supplier keyword" style="width: 100%; padding: 0.45rem;" /></p>
+              <button id="supplier-search-btn" class="btn btn-primary" type="submit">Search Selected Countries</button>
+            </form>
+            <p id="supplier-search-status" style="margin-top: 0.75rem; color: var(--text-secondary);">Select one or more countries. Registered suppliers and evidence will be listed; price quotes require supplier responses.</p>
+            <div id="supplier-search-results" style="margin-bottom: 0.75rem;"></div>
+
+            <hr style="margin: 1rem 0; border: 0; border-top: 1px solid var(--border-color);" />
+
+            <form id="supplier-form">
+              <p><input id="sup-name" type="text" placeholder="Supplier Company Name (optional)" data-i18n-placeholder="dashboard.supplierName" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="sup-country" type="text" placeholder="Country" data-i18n-placeholder="dashboard.country" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="sup-source" type="url" placeholder="Source URL (optional)" data-i18n-placeholder="dashboard.sourceUrl" style="width: 100%; padding: 0.45rem;" /></p>
+              <button class="btn btn-primary" type="submit" data-i18n="dashboard.addSupplier">Add Supplier</button>
+            </form>
+            <ul id="rfqs-list" style="padding-inline-start: 1.1rem; margin-top: 0.75rem;"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      (() => {
+        const countryNames = [
+          "Afghanistan","Albania","Algeria","Argentina","Armenia","Australia","Austria","Azerbaijan",
+          "Bahrain","Bangladesh","Belgium","Bosnia and Herzegovina","Brazil","Bulgaria","Canada","China",
+          "Croatia","Cyprus","Czechia","Denmark","Egypt","Estonia","Finland","France","Georgia","Germany",
+          "Ghana","Greece","Hong Kong","Hungary","India","Indonesia","Iraq","Ireland","Israel","Italy","Japan",
+          "Jordan","Kazakhstan","Kenya","Kuwait","Latvia","Lebanon","Lithuania","Luxembourg","Malaysia",
+          "Mexico","Morocco","Netherlands","New Zealand","Nigeria","Norway","Oman","Pakistan","Palestine",
+          "Panama","Peru","Philippines","Poland","Portugal","Qatar","Romania","Russia","Saudi Arabia",
+          "Serbia","Singapore","Slovakia","Slovenia","South Africa","South Korea","Spain","Sri Lanka","Sweden",
+          "Switzerland","Taiwan","Tanzania","Thailand","Tunisia","Turkey","Ukraine","United Arab Emirates",
+          "United Kingdom","United States","Uruguay","Uzbekistan","Vietnam","Yemen","Zambia","Zimbabwe"
+        ].sort((a, b) => a.localeCompare(b));
+
+        const targetSelect = document.getElementById("proj-countries");
+        const supplierSelect = document.getElementById("supplier-countries");
+        const addButton = document.getElementById("supplier-country-add");
+        const countLabel = document.getElementById("supplier-country-count");
+        const selections = document.getElementById("supplier-country-selections");
+        const selectedCountries = new Set();
+        window.__icgSelectedSupplierCountries = selectedCountries;
+
+        countryNames.forEach((name) => {
+          targetSelect.add(new Option(name, name));
+          supplierSelect.add(new Option(name, name));
+        });
+
+        function renderSelections() {
+          selections.innerHTML = "";
+          selectedCountries.forEach((country) => {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "btn btn-secondary";
+            chip.style.padding = "0.25rem 0.55rem";
+            chip.textContent = `${country} ×`;
+            chip.title = `Remove ${country}`;
+            chip.addEventListener("click", () => {
+              selectedCountries.delete(country);
+              renderSelections();
+            });
+            selections.appendChild(chip);
+          });
+          countLabel.textContent = `Selected: ${selectedCountries.size} / 4`;
+        }
+
+        addButton.addEventListener("click", () => {
+          const country = supplierSelect.value;
+          if (!country) {
+            document.getElementById("supplier-search-status").textContent = "Choose a country, then click Add.";
+            return;
+          }
+          if (selectedCountries.has(country)) {
+            document.getElementById("supplier-search-status").textContent = `${country} is already selected.`;
+            return;
+          }
+          if (selectedCountries.size >= 4) {
+            document.getElementById("supplier-search-status").textContent = "Maximum 4 supplier countries can be selected.";
+            supplierSelect.value = "";
+            return;
+          }
+          selectedCountries.add(country);
+          supplierSelect.value = "";
+          renderSelections();
+          document.getElementById("supplier-search-status").textContent = `${selectedCountries.size} supplier country/countries selected.`;
+        });
+
+        renderSelections();
+      })();
+    </script>
+
+    <script type="module" src="./assets/js/app.js"></script>
+    <script type="module">
+      import { getCurrentSession, signOutUser, listUserOrganizations } from "./assets/js/auth.js";
+      import { APP_CONFIG } from "./assets/js/config.js";
+      import { fetchProjects, createProject } from "./assets/js/modules/procurement.js";
+      import {
+        validateBoqFile,
+        parseCsvBoqRows,
+        exportBoqItemsToCsv,
+        parseXlsxBoqRows,
+        extractXlsxBoqText,
+        extractPdfBoqText,
+        parsePdfBoqRowsFromText,
+        registerBoqDocument,
+        listBoqItems,
+        upsertBoqItem,
+        deleteBoqItem
+      } from "./assets/js/modules/boq.js";
+      import { extractBoqItemsFromText } from "./assets/js/services/ai-service.js";
+      import { searchSuppliers, searchWebSuppliers, createSupplierRecord } from "./assets/js/modules/suppliers.js";
+      import { listRfqs, createRfq } from "./assets/js/modules/rfq.js";
+      import { i18n } from "./assets/js/i18n.js";
+      import { getSupabaseClient } from "./assets/js/services/supabase.js";
+
+      const localBoqStorageKey = "icg_local_boq_items";
+      const banner = document.getElementById("workspace-banner");
+      const boqDateInput = document.getElementById("boq-date");
+      let currentBoqItems = loadLocalBoqItems();
+      let currentProjects = [];
+      let activeOrgId = null;
+      let selectedBoqItemIds = new Set();
+
+      function loadLocalBoqItems() {
+        try {
+          const stored = JSON.parse(window.localStorage.getItem(localBoqStorageKey) || "[]");
+          return Array.isArray(stored) ? stored : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveLocalBoqItems(items) {
+        window.localStorage.setItem(localBoqStorageKey, JSON.stringify(items));
+      }
+
+      function renderList(el, rows, formatter) {
+        if (!el) return;
+        el.innerHTML = "";
+        rows.forEach((r) => {
+          const li = document.createElement("li");
+          li.textContent = formatter(r);
+          el.appendChild(li);
+        });
+      }
+
+      async function refreshAll() {
+        const results = await Promise.allSettled([
+          fetchProjects(activeOrgId),
+          listBoqItems(null, activeOrgId),
+          searchSuppliers({}, activeOrgId),
+          listRfqs(activeOrgId)
+        ]);
+
+        const [projectResult, boqResult, supplierResult, rfqResult] = results;
+        const projRes = projectResult.status === "fulfilled" ? projectResult.value : { projects: [] };
+        const boqRes = boqResult.status === "fulfilled" ? boqResult.value : { items: [] };
+        const supRes = supplierResult.status === "fulfilled" ? supplierResult.value : { suppliers: [] };
+        const rfqRes = rfqResult.status === "fulfilled" ? rfqResult.value : { rfqs: [] };
+
+        currentProjects = projRes.projects || [];
+        renderProjectSelector(currentProjects);
+        renderList(
+          document.getElementById("projects-list"),
+          currentProjects,
+          (p) => `${p.reference_code}: ${p.title} (${[p.destination_city, p.destination_country].filter(Boolean).join(", ")})`
+        );
+
+        const localItems = loadLocalBoqItems();
+        const remoteItems = boqRes.items || [];
+        const mergedById = new Map();
+        remoteItems.forEach((item) => mergedById.set(item.id, item));
+        localItems.forEach((item) => {
+          if (!remoteItems.some((remote) => remote.item_number === item.item_number && remote.description === item.description)) {
+            mergedById.set(item.id, item);
+          }
+        });
+        currentBoqItems = Array.from(mergedById.values());
+        saveLocalBoqItems(currentBoqItems.filter((item) => item.is_local));
+        renderBoqItems();
+        updateBoqWorkflow();
+
+        renderList(
+          document.getElementById("suppliers-list"),
+          supRes.suppliers,
+          (s) => `${s.company_name} (${s.country}) — Status: ${s.verification_status}`
+        );
+
+        renderList(
+          document.getElementById("rfqs-list"),
+          rfqRes.rfqs,
+          (q) => String(q.rfq_number) + ": " + String(q.title) + " [" + String(q.status) + "]"
+        );
+      }
+
+      document.getElementById("sign-out-btn").addEventListener("click", async () => {
+        await signOutUser();
+        window.location.href = "./login.html";
+      });
+
+      document.getElementById("project-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const targetCountry = document.getElementById("proj-countries").value;
+        if (!targetCountry) {
+          banner.textContent = "Select the buyer target country.";
+          return;
+        }
+        await createProject(
+          {
+            reference_code: document.getElementById("proj-ref").value,
+            title: document.getElementById("proj-title").value,
+            destination_country: targetCountry,
+            destination_city: document.getElementById("proj-city").value.trim()
+          },
+          activeOrgId
+        );
+        e.target.reset();
+        await refreshAll();
+      });
+
+      document.getElementById("boq-item-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const editId = document.getElementById("boq-edit-id").value || null;
+        const saveButton = document.getElementById("boq-save-btn");
+        const status = document.getElementById("boq-workflow-status");
+        const itemNumber = document.getElementById("boq-code").value.trim();
+        const description = document.getElementById("boq-desc").value.trim();
+        const specification = document.getElementById("boq-spec").value.trim();
+        const itemNotes = document.getElementById("boq-notes").value.trim();
+        const quantity = Number(document.getElementById("boq-qty").value);
+        const unit = document.getElementById("boq-unit").value.trim();
+
+        if (!itemNumber || !description || !specification || !Number.isFinite(quantity) || quantity <= 0 || !unit) {
+          status.innerHTML = "<strong>Missing data:</strong> enter item number, description, specification, positive quantity, and unit.";
+          return;
+        }
+
+        const payload = {
+          id: editId,
+          item_number: itemNumber,
+          description,
+          technical_specification: specification,
+          quantity,
+          unit,
+          estimated_unit_price: currentBoqItems.find((item) => String(item.id) === String(editId))?.estimated_unit_price ?? null,
+          notes: [itemNotes, `BOQ Date: ${boqDateInput.value}`].filter(Boolean).join("; "),
+          source_type: "manual_entry"
+        };
+
+        saveButton.disabled = true;
+        saveButton.textContent = editId ? "Saving changes..." : "Adding item...";
+        status.innerHTML = editId ? "<strong>Saving:</strong> updating the BOQ item..." : "<strong>Saving:</strong> adding the BOQ item...";
+
+        const localItem = {
+          id: editId || `local-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          item_number: payload.item_number,
+          description: payload.description,
+          technical_specification: payload.technical_specification,
+          quantity: payload.quantity,
+          unit: payload.unit,
+          estimated_unit_price: null,
+          notes: payload.notes,
+          source_type: payload.source_type,
+          created_at: new Date().toISOString(),
+          is_local: !editId
+        };
+
+        if (editId) {
+          currentBoqItems = currentBoqItems.map((item) => item.id === editId ? { ...item, ...payload, id: editId } : item);
+        } else {
+          currentBoqItems = [...currentBoqItems, localItem];
+        }
+        saveLocalBoqItems(currentBoqItems);
+        renderBoqItems();
+        resetBoqEdit();
+        saveButton.disabled = false;
+        status.innerHTML = editId
+          ? "<strong>Updated:</strong> the BOQ item was saved locally."
+          : "<strong>Added:</strong> the BOQ item is visible in the BOQ table below.";
+
+        if (activeOrgId) {
+          try {
+            await upsertBoqItem(payload, activeOrgId);
+            status.innerHTML = editId
+              ? "<strong>Updated:</strong> the BOQ item was saved."
+              : "<strong>Added:</strong> the BOQ item was saved to the project.";
+            await refreshAll().catch(() => {});
+          } catch (_) {
+            status.innerHTML += " <small>Remote sync is pending; the item remains available locally.</small>";
+          }
+        }
+      });
+
+      document.getElementById("boq-export-btn").addEventListener("click", () => {
+        exportBoqItemsToCsv(currentBoqItems);
+      });
+
+      document.getElementById("boq-csv-file").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const status = document.getElementById("boq-import-status");
+        const continueButton = document.getElementById("continue-to-correspondence-btn");
+        continueButton.hidden = true;
+        const check = validateBoqFile(file);
+        if (!check.valid) {
+          status.textContent = check.error;
+          return;
+        }
+
+        const selectedProject = currentProjects.find((project) => project.id === document.getElementById("boq-project-select").value);
+
+        status.textContent = `Reading ${file.name}...`;
+        try {
+          let parsedRows = [];
+          let sourceText = "";
+          let extractionMethod = "standard extraction";
+          let aiExtractionIssue = "";
+          const lowerName = file.name.toLowerCase();
+
+          if (lowerName.endsWith(".csv")) {
+            sourceText = await file.text();
+            parsedRows = parseCsvBoqRows(sourceText);
+          } else if (lowerName.endsWith(".xls") || lowerName.endsWith(".xlsx")) {
+            const workbookData = await file.arrayBuffer();
+            parsedRows = await parseXlsxBoqRows(workbookData);
+            sourceText = await extractXlsxBoqText(workbookData);
+          } else if (lowerName.endsWith(".pdf")) {
+            sourceText = await extractPdfBoqText(await file.arrayBuffer());
+            parsedRows = parsePdfBoqRowsFromText(sourceText);
+          } else {
+            status.textContent = "Upload CSV, XLS, XLSX, or PDF to build BOQ items.";
+            return;
+          }
+
+          if (lowerName.endsWith(".pdf") && !sourceText.trim()) {
+            status.textContent = "This PDF has no selectable text to analyze. Upload a searchable PDF or convert it to CSV/Excel first.";
+            return;
+          }
+
+          if (sourceText.trim()) {
+            status.textContent = `Analyzing ${file.name} and extracting BOQ items...`;
+            try {
+              const aiResult = await extractBoqItemsFromText({
+                file_name: file.name,
+                source_text: sourceText.slice(0, 100000)
+              }, activeOrgId);
+              if (Array.isArray(aiResult.items) && aiResult.items.length) {
+                parsedRows = aiResult.items;
+                extractionMethod = "AI document analysis";
+              }
+            } catch (error) {
+              aiExtractionIssue = error.message || "AI analysis could not be completed";
+              console.info("AI BOQ extraction unavailable; using file parser output.", error.message);
+            }
+          }
+
+          if (!parsedRows.length) {
+            const aiStatus = aiExtractionIssue ? ` AI analysis reported: ${aiExtractionIssue}.` : "";
+            status.textContent = `No BOQ rows with a clear description, positive quantity, and unit were found.${aiStatus} Check the source headings and quantity/unit values. Scanned PDFs need searchable text; otherwise, add the item manually.`;
+            return;
+          }
+
+          const result = await registerBoqDocument(
+            {
+              project_id: selectedProject?.id || null,
+              file_name: file.name,
+              storage_path: `uploads/${activeOrgId}/${Date.now()}-${file.name}`,
+              mime_type: file.type || (
+                lowerName.endsWith(".pdf") ? "application/pdf" :
+                lowerName.endsWith(".xlsx") ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" :
+                lowerName.endsWith(".xls") ? "application/vnd.ms-excel" : "text/csv"
+              ),
+              file_size_bytes: file.size,
+              initial_items: parsedRows
+            },
+            activeOrgId
+          );
+
+          await refreshAll();
+          const importedIds = (result.items || []).map((item) => String(item.id));
+          if (importedIds.length) {
+            selectedBoqItemIds = new Set(importedIds);
+            renderBoqItems();
+          }
+          const delivery = [selectedProject?.destination_city, selectedProject?.destination_country].filter(Boolean).join(", ");
+          status.textContent = `${extractionMethod === "AI document analysis" ? "AI analyzed" : "File parser extracted"} and imported ${result.items?.length || parsedRows.length} BOQ item(s) from ${file.name}${delivery ? ` for delivery to ${delivery}` : ""}. Review each item's specifications, quantity, unit, and notes below.`;
+          continueButton.hidden = !(result.items?.length || parsedRows.length);
+          updateBoqWorkflow();
+        } catch (error) {
+          status.textContent = `BOQ import failed: ${error.message}`;
+        }
+      });
+
+      document.getElementById("supplier-search-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const selectedCountries = Array.from(window.__icgSelectedSupplierCountries || []);
+        const selectedBoqItems = currentBoqItems.filter((item) => selectedBoqItemIds.has(String(item.id)));
+        const searchedItemNames = [...new Set(selectedBoqItems
+          .map((item) => String(item.description || item.technical_specification || "").trim())
+          .filter(Boolean))];
+        const searchedItemLabel = searchedItemNames.join("; ") || "selected BOQ items";
+        const statusEl = document.getElementById("supplier-search-status");
+        const resultsEl = document.getElementById("supplier-search-results");
+        const searchButton = document.getElementById("supplier-search-btn");
+        const query = document.getElementById("supplier-search-query").value.trim().toLowerCase();
+
+        if (!selectedCountries.length) {
+          statusEl.textContent = "Select at least one country using the Add button, then search.";
+          resultsEl.innerHTML = "";
+          return;
+        }
+
+        if (!selectedBoqItems.length) {
+          statusEl.textContent = "Select one or more BOQ items in the table, then search the internet.";
+          return;
+        }
+
+        searchButton.disabled = true;
+        searchButton.textContent = "Searching...";
+        statusEl.textContent = `Searching for: ${searchedItemLabel}. Supplier countries: ${selectedCountries.join(", ")}...`;
+        resultsEl.innerHTML = "";
+
+        try {
+          const response = await searchWebSuppliers({
+            countries: selectedCountries,
+            q: query,
+            items: selectedBoqItems.map((item) => ({
+              description: item.description,
+              technical_specification: item.technical_specification
+            }))
+          });
+
+          // The API already applies product-relevance checks. Avoid a second,
+          // stricter browser filter that can hide valid public results.
+          const suppliers = Array.isArray(response.suppliers) ? response.suppliers : [];
+          const searchPlanText = (response.search_plan || [])
+            .map((plan) => `${plan.item}: ${(plan.phrases || []).join(", ")}`)
+            .join("; ");
+          const aiStatusMessages = {
+            not_configured: "OpenAI key is not configured; using common industry terms",
+            invalid_response: "OpenAI returned an unusable response; using common industry terms",
+            empty_response: "OpenAI returned no expanded terms; using common industry terms",
+            request_failed: "OpenAI could not be reached; using common industry terms",
+            empty_input: "No item details were available for AI expansion"
+          };
+          const httpStatusMatch = String(response.ai_status || "").match(/^http_(\d{3})$/);
+          const searchMethodText = response.search_expansion === "ai"
+            ? "AI expanded terms"
+            : httpStatusMatch
+              ? `OpenAI returned HTTP ${httpStatusMatch[1]}; using common industry terms`
+              : aiStatusMessages[response.ai_status] || "Using common industry terms";
+          const searchDetails = searchPlanText ? `${searchMethodText}: ${searchPlanText}. ` : `${searchMethodText}. `;
+          const diagnostics = response.search_diagnostics || {};
+          const providerUnavailable = !suppliers.length
+            && Number(diagnostics.attempted_requests) > 0
+            && Number(diagnostics.successful_requests) === 0;
+          statusEl.textContent = suppliers.length
+            ? `${searchDetails}Found ${suppliers.length} public supplier source(s) for: ${searchedItemLabel}. Verify every result; prices are evidence snippets and may not be a formal quotation.`
+            : providerUnavailable
+              ? `${searchDetails}The public search provider did not return usable results (${diagnostics.failed_requests || diagnostics.attempted_requests} request(s) failed). Try again shortly or use a different country.`
+              : `${searchDetails}No matching public supplier sources were found for: ${searchedItemLabel}. The search included supplier, manufacturer, exporter, distributor, and wholesaler terms. Try another supplier country or add product standards/specifications.`;
+
+          suppliers.forEach((supplier) => {
+            const card = document.createElement("article");
+            card.className = "card";
+            card.style.padding = "0.75rem";
+            card.style.marginBottom = "0.5rem";
+
+            const name = document.createElement("strong");
+            name.textContent = supplier.name || "Supplier result";
+            card.appendChild(name);
+            card.appendChild(document.createElement("br"));
+
+            if (supplier.matched_item) {
+              const matchedItem = document.createElement("small");
+              matchedItem.textContent = `Matched BOQ item: ${supplier.matched_item}`;
+              card.appendChild(matchedItem);
+              card.appendChild(document.createElement("br"));
+            }
+
+            const location = document.createElement("span");
+            location.textContent = supplier.country ? `Country: ${supplier.country}` : "Country: public result";
+            card.appendChild(location);
+            card.appendChild(document.createElement("br"));
+
+            const price = document.createElement("small");
+            price.textContent = supplier.price
+              ? `Detected public price evidence: ${supplier.price}`
+              : "Public price not detected — request a formal quotation";
+            card.appendChild(price);
+            card.appendChild(document.createElement("br"));
+
+            if (supplier.snippet) {
+              const snippet = document.createElement("small");
+              snippet.textContent = supplier.snippet.slice(0, 220);
+              card.appendChild(snippet);
+              card.appendChild(document.createElement("br"));
+            }
+
+            if (supplier.website) {
+              const link = document.createElement("a");
+              link.href = supplier.website;
+              link.target = "_blank";
+              link.rel = "noopener noreferrer";
+              link.textContent = "Open supplier source";
+              card.appendChild(link);
+            }
+            resultsEl.appendChild(card);
+          });
+        } catch (error) {
+          statusEl.textContent = `Supplier search failed: ${error.message}`;
+        } finally {
+          searchButton.disabled = false;
+          searchButton.textContent = "Search Selected Countries";
+        }
+      });
+
+      document.getElementById("supplier-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const country = document.getElementById("sup-country").value.trim();
+        if (!country) {
+          document.getElementById("supplier-search-status").textContent = "Supplier country is required.";
+          return;
+        }
+        await createSupplierRecord(
+          {
+            company_name: document.getElementById("sup-name").value.trim() || "Unnamed supplier",
+            country,
+            source_url: document.getElementById("sup-source").value || null
+          },
+          activeOrgId
+        );
+        e.target.reset();
+        await refreshAll();
+      });
+
+      boqDateInput.value = new Date().toISOString().slice(0, 10);
+      renderBoqItems();
+      updateBoqWorkflow();
+
+      try {
+        const session = await getCurrentSession();
+        if (!session) {
+          banner.textContent = i18n.t("dashboard.notSignedIn");
+        } else {
+          const memberships = await listUserOrganizations();
+          const storedOrgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+          const activeMembership = memberships.find((membership) => membership.organization_id === storedOrgId)
+            || memberships[0]
+            || null;
+          activeOrgId = activeMembership?.organization_id || null;
+          if (activeOrgId) {
+            window.localStorage.setItem(APP_CONFIG.storageKeys.activeOrgId, activeOrgId);
+            const orgName = activeMembership?.organizations?.name || activeOrgId;
+            banner.textContent = `${i18n.t("dashboard.activeOrganization")}: ${orgName} (${session.user.email})`;
+            await refreshAll();
+          } else {
+            banner.textContent = i18n.t("dashboard.noOrganization");
+          }
+        }
+      } catch (err) {
+        banner.textContent = `Workspace notice: ${err.message}`;
+      }
+
+      document.getElementById("boq-cancel-edit").addEventListener("click", resetBoqEdit);
+
+      function resetBoqEdit() {
+        document.getElementById("boq-edit-id").value = "";
+        document.getElementById("boq-save-btn").textContent = "Add BOQ Item";
+        document.getElementById("boq-cancel-edit").hidden = true;
+        document.getElementById("boq-item-form").reset();
+        boqDateInput.value = new Date().toISOString().slice(0, 10);
+        renderBoqItems();
+        updateBoqWorkflow();
+      }
+
+      function updateBoqWorkflow() {
+        const status = document.getElementById("boq-workflow-status");
+        const selectedProjectId = document.getElementById("boq-project-select").value;
+        const selectedProject = currentProjects.find((project) => project.id === selectedProjectId);
+        const hasDeliveryLocation = Boolean(selectedProject?.destination_city && selectedProject?.destination_country);
+        document.getElementById("prepare-supplier-package-btn").disabled = currentBoqItems.length === 0;
+        if (!currentBoqItems.length) {
+          status.innerHTML = "<strong>Step 1:</strong> Add items manually or upload a CSV, Excel, or PDF BOQ.";
+        } else if (!hasDeliveryLocation) {
+          status.textContent = `Step 2: Review ${currentBoqItems.length} BOQ item(s), then enter the delivery city and country on the supplier correspondence page.`;
+        } else {
+          const destination = [selectedProject.destination_city, selectedProject.destination_country].join(", ");
+          status.textContent = `Step 2: Review ${currentBoqItems.length} BOQ item(s) for delivery to ${destination}, then prepare the supplier email and formal letter or search suppliers.`;
+        }
+      }
+
+      function renderProjectSelector(projects) {
+        const select = document.getElementById("boq-project-select");
+        const previous = window.localStorage.getItem("icg_boq_project_id");
+        select.innerHTML = "";
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Create or select a project with a delivery city and country";
+        select.appendChild(placeholder);
+        projects.forEach((project) => {
+          const option = document.createElement("option");
+          option.value = project.id;
+          const hasLocation = Boolean(project.destination_city && project.destination_country);
+          option.textContent = `${project.reference_code}: ${project.title} — ${[project.destination_city, project.destination_country].filter(Boolean).join(", ") || "delivery city required"}`;
+          option.disabled = !hasLocation;
+          select.appendChild(option);
+        });
+        const selectedProject = projects.find((project) => project.id === previous && project.destination_city && project.destination_country)
+          || projects.find((project) => project.destination_city && project.destination_country)
+          || null;
+        select.value = selectedProject?.id || "";
+        if (selectedProject) window.localStorage.setItem("icg_boq_project_id", selectedProject.id);
+        else window.localStorage.removeItem("icg_boq_project_id");
+        updateBoqWorkflow();
+      }
+
+      document.getElementById("boq-project-select").addEventListener("change", (event) => {
+        const selectedProject = currentProjects.find((project) => project.id === event.target.value);
+        if (selectedProject?.destination_city && selectedProject?.destination_country) window.localStorage.setItem("icg_boq_project_id", event.target.value);
+        else window.localStorage.removeItem("icg_boq_project_id");
+        updateBoqWorkflow();
+      });
+
+      function renderBoqItems() {
+        const container = document.getElementById("boq-items-list");
+        const count = document.getElementById("boq-item-count");
+        count.textContent = `(${currentBoqItems.length})`;
+        container.innerHTML = "";
+
+        if (!currentBoqItems.length) {
+          container.innerHTML = '<p style="color:var(--text-secondary);">No BOQ items yet.</p>';
+          document.getElementById("boq-selected-count").textContent = "Selected: 0 items";
+          document.getElementById("boq-search-suppliers-btn").disabled = true;
+          return;
+        }
+
+        const table = document.createElement("table");
+        table.style.width = "100%";
+        table.style.borderCollapse = "collapse";
+        table.innerHTML = `
+          <thead><tr>
+            <th style="text-align:left;padding:0.5rem;border-bottom:1px solid var(--border-color); width:42px;">
+              <input id="boq-select-all" type="checkbox" title="Select all BOQ items" aria-label="Select all BOQ items">
+            </th>
+            <th style="text-align:left;padding:0.5rem;border-bottom:1px solid var(--border-color);">Item</th>
+            <th style="text-align:left;padding:0.5rem;border-bottom:1px solid var(--border-color);">Description / Specification</th>
+            <th style="text-align:left;padding:0.5rem;border-bottom:1px solid var(--border-color);">Quantity</th>
+            <th style="text-align:left;padding:0.5rem;border-bottom:1px solid var(--border-color);">Date</th>
+            <th style="text-align:left;padding:0.5rem;border-bottom:1px solid var(--border-color);">Actions</th>
+          </tr></thead><tbody></tbody>`;
+
+        const selectAll = table.querySelector("#boq-select-all");
+        const selectedCount = document.getElementById("boq-selected-count");
+
+        const updateSelectedCount = () => {
+          selectedBoqItemIds = new Set([...selectedBoqItemIds].filter((id) => currentBoqItems.some((item) => String(item.id) === String(id))));
+          const checkedCount = selectedBoqItemIds.size;
+          selectedCount.textContent = `Selected: ${checkedCount} item${checkedCount === 1 ? "" : "s"}`;
+          selectAll.checked = currentBoqItems.length > 0 && checkedCount === currentBoqItems.length;
+          selectAll.indeterminate = checkedCount > 0 && checkedCount < currentBoqItems.length;
+          document.getElementById("boq-search-suppliers-btn").disabled = checkedCount === 0;
+        };
+
+        selectAll.addEventListener("change", () => {
+          selectedBoqItemIds = selectAll.checked
+            ? new Set(currentBoqItems.map((item) => String(item.id)))
+            : new Set();
+          table.querySelectorAll(".boq-item-select").forEach((checkbox) => {
+            checkbox.checked = selectAll.checked;
+          });
+          updateSelectedCount();
+        });
+
+        const tbody = table.querySelector("tbody");
+        currentBoqItems.forEach((item) => {
+          const row = document.createElement("tr");
+          const boqDate = item.notes?.match(/BOQ Date: ([0-9-]+)/)?.[1]
+            || (item.created_at ? new Date(item.created_at).toLocaleDateString() : "—");
+          const makeCell = () => {
+            const cell = document.createElement("td");
+            cell.style.cssText = "padding:0.5rem;border-bottom:1px solid var(--border-color);";
+            return cell;
+          };
+          const selectionCell = makeCell();
+          const numberCell = makeCell();
+          const numberLabel = document.createElement("strong");
+          numberLabel.textContent = item.item_number || "";
+          numberCell.appendChild(numberLabel);
+          const descriptionCell = makeCell();
+          descriptionCell.append(document.createTextNode(item.description || ""), document.createElement("br"));
+          const details = document.createElement("small");
+          details.textContent = item.technical_specification || "No specification";
+          if (item.estimated_unit_price != null) {
+            details.append(document.createElement("br"), document.createTextNode(`Estimated unit price: ${item.estimated_unit_price}`));
+          }
+          if (item.notes) {
+            details.append(document.createElement("br"), document.createTextNode(`Details: ${item.notes}`));
+          }
+          descriptionCell.appendChild(details);
+          const quantityCell = makeCell();
+          quantityCell.textContent = `${item.quantity} ${item.unit}`;
+          const dateCell = makeCell();
+          dateCell.textContent = boqDate;
+          const actionsCell = makeCell();
+          row.append(selectionCell, numberCell, descriptionCell, quantityCell, dateCell, actionsCell);
+
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.className = "boq-item-select";
+          checkbox.checked = selectedBoqItemIds.has(String(item.id));
+          checkbox.setAttribute("aria-label", `Select BOQ item ${item.item_number}`);
+          checkbox.addEventListener("change", () => {
+            if (checkbox.checked) selectedBoqItemIds.add(String(item.id));
+            else selectedBoqItemIds.delete(String(item.id));
+            updateSelectedCount();
+          });
+          selectionCell.appendChild(checkbox);
+
+          const actions = actionsCell;
+          const editButton = document.createElement("button");
+          editButton.type = "button";
+          editButton.className = "btn btn-secondary";
+          editButton.textContent = "Edit";
+          editButton.style.marginInlineEnd = "0.35rem";
+          editButton.addEventListener("click", () => {
+            document.getElementById("boq-edit-id").value = item.id;
+            document.getElementById("boq-code").value = item.item_number || "";
+            document.getElementById("boq-desc").value = item.description || "";
+            document.getElementById("boq-spec").value = item.technical_specification || "";
+            document.getElementById("boq-notes").value = String(item.notes || "").replace(/(?:^|;\s*)BOQ Date: [0-9-]+/g, "").trim();
+            document.getElementById("boq-qty").value = item.quantity || "";
+            document.getElementById("boq-unit").value = item.unit || "";
+            const match = item.notes?.match(/BOQ Date: ([0-9-]+)/);
+            if (match) boqDateInput.value = match[1];
+            document.getElementById("boq-save-btn").textContent = "Save Changes";
+            document.getElementById("boq-cancel-edit").hidden = false;
+            document.getElementById("boq-item-form").scrollIntoView({ behavior: "smooth", block: "center" });
+          });
+
+          const deleteButton = document.createElement("button");
+          deleteButton.type = "button";
+          deleteButton.className = "btn btn-secondary";
+          deleteButton.textContent = "Delete";
+          deleteButton.addEventListener("click", async () => {
+            if (!window.confirm(`Delete BOQ item ${item.item_number}?`)) return;
+            selectedBoqItemIds.delete(String(item.id));
+            currentBoqItems = currentBoqItems.filter((candidate) => candidate.id !== item.id);
+            saveLocalBoqItems(currentBoqItems.filter((candidate) => candidate.is_local));
+            renderBoqItems();
+            updateBoqWorkflow();
+            if (activeOrgId && !String(item.id).startsWith("local-")) {
+              try { await deleteBoqItem(item.id, activeOrgId); } catch (_) {}
+            }
+          });
+
+          actions.append(editButton, deleteButton);
+          tbody.appendChild(row);
+        });
+
+        container.appendChild(table);
+        updateSelectedCount();
+      }
+
+      document.getElementById("boq-search-suppliers-btn").addEventListener("click", () => {
+        const selectedItems = currentBoqItems.filter((item) => selectedBoqItemIds.has(String(item.id)));
+        const statusEl = document.getElementById("supplier-search-status");
+
+        if (!selectedItems.length) {
+          statusEl.textContent = "Select one or more BOQ items in the table, then search the internet.";
+          return;
+        }
+
+        if (!window.__icgSelectedSupplierCountries?.size) {
+          statusEl.textContent = "Select up to 4 supplier countries, then search the selected BOQ items.";
+          document.getElementById("supplier-countries").focus();
+          return;
+        }
+
+        statusEl.textContent = `Ready to search ${selectedItems.length} selected BOQ item(s).`;
+        document.getElementById("supplier-search-form").requestSubmit();
+        document.getElementById("supplier-search-results").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.getElementById("prepare-supplier-package-btn").addEventListener("click", () => {
+        continueToSupplierCorrespondence();
+      });
+
+      function continueToSupplierCorrespondence(itemsOverride = null) {
+        if (!currentBoqItems.length && !itemsOverride?.length) return;
+        const selectedProject = currentProjects.find((project) => project.id === document.getElementById("boq-project-select").value);
+        const selectedItems = itemsOverride?.length ? itemsOverride : selectedBoqItemIds.size
+          ? currentBoqItems.filter((item) => selectedBoqItemIds.has(String(item.id)))
+          : currentBoqItems;
+        window.sessionStorage.setItem("icg_supplier_correspondence_boq", JSON.stringify({
+        items: selectedItems.map(({ id, item_number, description, technical_specification, quantity, unit, notes }) => ({
+          id, item_number, description, technical_specification, quantity, unit, notes
+          })),
+          organization_id: activeOrgId,
+          project: selectedProject?.destination_city && selectedProject?.destination_country ? {
+            id: selectedProject.id,
+            reference_code: selectedProject.reference_code,
+            title: selectedProject.title,
+            destination_city: selectedProject.destination_city,
+            destination_country: selectedProject.destination_country
+          } : null,
+          prepared_at: new Date().toISOString()
+        }));
+        window.location.href = "./pages/rfq/supplier-correspondence.html";
+      }
+
+      document.getElementById("continue-to-correspondence-btn").addEventListener("click", () => {
+        continueToSupplierCorrespondence();
+      });
+    </script>
+  </body>
+</html>

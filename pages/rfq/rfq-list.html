@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RFQ Management — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — Request for Quotations (RFQs)</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="../suppliers/suppliers.html">Suppliers</a>
+          <a class="btn btn-secondary" href="../quotations/comparison.html">Quotation Comparison</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <p id="rfq-status" class="card" style="padding: 0.85rem 1.1rem; margin-bottom: 1.5rem;">
+          Loading organization RFQs...
+        </p>
+
+        <div class="grid-3">
+          <section class="card">
+            <h3>Create RFQ Draft</h3>
+            <p style="font-size: 0.88rem; color: var(--text-secondary);">
+              RFQs start in <strong>draft</strong> status. External dispatch requires explicit human approval.
+            </p>
+            <form id="rfq-create-form">
+              <p><input id="rfq-title" type="text" placeholder="RFQ Title (e.g., ASTM A615 Rebar)" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="rfq-incoterms" type="text" placeholder="Incoterms (e.g., CFR Umm Qasr)" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="rfq-payment" type="text" placeholder="Payment Terms (e.g., LC at sight)" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="rfq-deadline" type="date" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><textarea id="rfq-notes" rows="3" placeholder="Technical & packaging instructions..." style="width: 100%; padding: 0.45rem;"></textarea></p>
+              <button class="btn btn-primary" type="submit">Save RFQ Draft</button>
+            </form>
+          </section>
+
+          <section class="card" style="grid-column: span 2;">
+            <h3>Active &amp; Draft RFQs</h3>
+            <ul id="rfq-list" style="padding-inline-start: 1.1rem;"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { APP_CONFIG } from "../../assets/js/config.js";
+      import { listRfqs, createRfq } from "../../assets/js/modules/rfq.js";
+
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      const statusEl = document.getElementById("rfq-status");
+      const listEl = document.getElementById("rfq-list");
+
+      async function renderRfqs() {
+        const data = await listRfqs(orgId);
+        const rows = data.rfqs || [];
+        statusEl.textContent = `Loaded ${rows.length} RFQ(s) for active organization.`;
+        listEl.innerHTML = "";
+
+        rows.forEach((r) => {
+          const li = document.createElement("li");
+          li.style.marginBottom = "0.65rem";
+          li.textContent = `${r.title} — Status: ${r.status} | Incoterms: ${r.incoterms || "TBD"} | Payment: ${r.payment_terms || "TBD"} | Deadline: ${r.submission_deadline || "Open"}`;
+          listEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("rfq-create-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await createRfq(
+            {
+              title: document.getElementById("rfq-title").value.trim(),
+              incoterms: document.getElementById("rfq-incoterms").value.trim(),
+              payment_terms: document.getElementById("rfq-payment").value.trim(),
+              submission_deadline: document.getElementById("rfq-deadline").value || null,
+              notes: document.getElementById("rfq-notes").value.trim()
+            },
+            orgId
+          );
+          e.target.reset();
+          await renderRfqs();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      renderRfqs().catch((err) => {
+        statusEl.textContent = err.message;
+      });
+    </script>
+  </body>
+</html>

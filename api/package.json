@@ -1,0 +1,19 @@
+{
+  "name": "ironcrest-global-api",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=18.0.0 <21.0.0"
+  },
+  "scripts": {
+    "start": "node src/app.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.78.0",
+    "cors": "2.8.5",
+    "dotenv": "17.2.3",
+    "express": "4.21.2",
+    "helmet": "7.1.0"
+  }
+}

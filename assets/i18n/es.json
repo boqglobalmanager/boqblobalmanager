@@ -1,0 +1,56 @@
+{
+  "brand": {
+    "name": "IRONCREST GLOBAL",
+    "tagline": "Adquisiciones Globales Inteligentes"
+  },
+  "nav": {
+    "home": "Inicio",
+    "howItWorks": "Cómo Funciona",
+    "industries": "Industrias",
+    "aiProcurement": "Compras con IA",
+    "pricing": "Precios",
+    "login": "Iniciar Sesión",
+    "register": "Comenzar",
+    "dashboard": "Panel"
+  },
+  "controls": {
+    "languageLabel": "Idioma",
+    "themeLabel": "Tema",
+    "themeLight": "Claro",
+    "themeDark": "Oscuro",
+    "menuToggle": "Alternar menú de navegación"
+  },
+  "hero": {
+    "badge": "Compras B2B Empresariales e Inteligencia de Proveedores",
+    "title": "Encuentre Proveedores Globales y Gestione Cotizaciones con Precisión",
+    "subtitle": "IRONCREST GLOBAL ayuda a empresas comerciales, contratistas, fabricantes y corporaciones a estructurar requisitos de compra, comparar ofertas y controlar cada aprobación.",
+    "primaryCta": "Registrar Empresa",
+    "secondaryCta": "Solicitar Demo"
+  },
+  "homePreview": {"prepareSupplier":"Preparar correo y carta para el proveedor","kicker":"Espacio de compras","title":"Flujo de compras","reviewed":"Revisión humana","boqTitle":"Requisitos del BOQ","boqDesc":"Artículos, especificaciones y cantidades","supplierTitle":"Búsqueda de proveedores","supplierDesc":"Fuentes públicas y evidencias","quoteTitle":"Revisión de cotizaciones","quoteDesc":"Precio, condiciones, entrega y cumplimiento","rfqDraft":"Borrador de solicitud de cotización","approval":"La aprobación queda en manos de su equipo","ariaLabel":"Vista ilustrativa del flujo de compras"},
+  "homeAccount": {"signedIn":"Sesión iniciada: {email}","openDashboard":"Abrir el panel de {email}","loggingOut":"Cerrando sesión…","logoutError":"No se pudo cerrar la sesión. Inténtelo de nuevo."},
+  "workflow": {
+    "title": "Flujo Integral de Adquisiciones",
+    "step1Title": "1. Definir Requisitos y Listas de Cantidades (BOQ)",
+    "step1Desc": "Registre especificaciones técnicas, cantidades y destinos de entrega con trazabilidad completa de las fuentes.",
+    "step2Title": "2. Descubrir y Verificar Proveedores",
+    "step2Desc": "Filtre proveedores internacionales por país, industria y evidencia de verificación; un sitio web por sí solo nunca constituye verificación.",
+    "step3Title": "3. Comparar Cotizaciones y Costo Puesto en Destino",
+    "step3Desc": "Evalúe precios unitarios, condiciones, plazos de entrega e impuestos con aprobación humana obligatoria antes de enviar."
+  },
+  "industries": {
+    "title": "Diseñado para Sectores Comerciales e Industriales Globales",
+    "subtitle": "Materiales de construcción, maquinaria industrial, equipos médicos, petróleo y gas, agricultura, alimentos y bebidas, embalaje, automoción, TI y categorías configurables."
+  },
+  "sampleNotice": {
+    "badge": "Vista ilustrativa del flujo de trabajo",
+    "quote": "Flujo de ejemplo: cargue un BOQ, extraiga descripciones, especificaciones, cantidades y otros requisitos, investigue proveedores con fuentes públicas y compare las cotizaciones recibidas por escrito. Los borradores de solicitud de cotización requieren la revisión y aprobación de su equipo de compras.",
+    "author": "Ejemplo ilustrativo del producto — no es un testimonio de cliente ni una cotización verificada."
+  },
+  "footer": {
+    "rights": "Todos los derechos reservados.",
+    "privacy": "Política de Privacidad",
+    "terms": "Términos y Condiciones",
+    "contact": "Contacto"
+  }
+}

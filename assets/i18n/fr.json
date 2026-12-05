@@ -1,0 +1,56 @@
+{
+  "brand": {
+    "name": "IRONCREST GLOBAL",
+    "tagline": "Approvisionnement Mondial Intelligent"
+  },
+  "nav": {
+    "home": "Accueil",
+    "howItWorks": "Fonctionnement",
+    "industries": "Secteurs",
+    "aiProcurement": "Achats IA",
+    "pricing": "Tarifs",
+    "login": "Connexion",
+    "register": "Commencer",
+    "dashboard": "Tableau de bord"
+  },
+  "controls": {
+    "languageLabel": "Langue",
+    "themeLabel": "Thème",
+    "themeLight": "Clair",
+    "themeDark": "Sombre",
+    "menuToggle": "Basculer le menu de navigation"
+  },
+  "hero": {
+    "badge": "Achats B2B d'Entreprise et Intelligence Fournisseurs",
+    "title": "Identifiez des Fournisseurs Mondiaux et Gérez vos Appels d'Offres avec Précision",
+    "subtitle": "IRONCREST GLOBAL aide les sociétés de négoce, entrepreneurs, fabricants et grandes entreprises à structurer leurs besoins d'achat, évaluer les devis et gouverner chaque validation.",
+    "primaryCta": "Inscrire l'Entreprise",
+    "secondaryCta": "Demander une Démo"
+  },
+  "homePreview": {"prepareSupplier":"Préparer l'e-mail et la lettre au fournisseur","kicker":"Espace achats","title":"Processus d'approvisionnement","reviewed":"Examen humain","boqTitle":"Besoins du bordereau","boqDesc":"Articles, spécifications, quantités","supplierTitle":"Recherche de fournisseurs","supplierDesc":"Sources publiques et justificatifs","quoteTitle":"Examen des offres","quoteDesc":"Prix, conditions, livraison, conformité","rfqDraft":"Brouillon de demande de devis","approval":"Votre équipe conserve la validation","ariaLabel":"Aperçu illustratif du processus d'approvisionnement"},
+  "homeAccount": {"signedIn":"Connecté : {email}","openDashboard":"Ouvrir le tableau de bord de {email}","loggingOut":"Déconnexion…","logoutError":"La déconnexion a échoué. Veuillez réessayer."},
+  "workflow": {
+    "title": "Processus d'Approvisionnement de Bout en Bout",
+    "step1Title": "1. Définir les Besoins et Bordereaux (BOQ)",
+    "step1Desc": "Consignez les spécifications techniques, quantités et destinations de livraison avec une traçabilité complète des sources.",
+    "step2Title": "2. Découvrir et Vérifier les Fournisseurs",
+    "step2Desc": "Filtrez les fournisseurs mondiaux par région, secteur et preuves de vérification — sans jamais considérer un simple site web comme une preuve.",
+    "step3Title": "3. Comparer les Devis et le Coût Rendu",
+    "step3Desc": "Comparez les prix unitaires, conditions, délais et droits de douane avec des étapes d'approbation humaine obligatoires avant tout envoi."
+  },
+  "industries": {
+    "title": "Conçu pour Tous les Secteurs Commerciaux Mondiaux",
+    "subtitle": "Matériaux de construction, machines industrielles, équipements médicaux, pétrole et gaz, agriculture, agroalimentaire, emballage, automobile, informatique et catégories configurables."
+  },
+  "sampleNotice": {
+    "badge": "Aperçu illustratif du processus",
+    "quote": "Exemple de processus : importez un bordereau, extrayez les descriptions, spécifications, quantités et autres exigences des articles, recherchez des fournisseurs à partir de sources publiques, puis comparez les offres écrites. Les demandes de devis restent soumises à l'examen et à l'approbation de votre équipe achats.",
+    "author": "Exemple illustratif du produit — ni témoignage client ni offre fournisseur vérifiée."
+  },
+  "footer": {
+    "rights": "Tous droits réservés.",
+    "privacy": "Politique de Confidentialité",
+    "terms": "Conditions Générales",
+    "contact": "Contact"
+  }
+}

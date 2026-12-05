@@ -1,0 +1,11 @@
+# Local environment secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+
+# macOS metadata
+.DS_Store

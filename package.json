@@ -1,0 +1,17 @@
+{
+  "name": "ironcrest-global",
+  "version": "0.1.0",
+  "private": true,
+  "description": "IRONCREST GLOBAL — Intelligent Global Procurement Platform (Phase 1 Foundation)",
+  "engines": {
+    "node": ">=18.0.0 <21.0.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:site": "npx --yes http-server@14.1.1 . -p 4173 -c-1",
+    "dev:api": "npm --prefix api start"
+  },
+  "devDependencies": {
+    "http-server": "14.1.1"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "brand": {
+    "name": "IRONCREST GLOBAL",
+    "tagline": "Akıllı Küresel Tedarik Platformu"
+  },
+  "nav": {
+    "home": "Ana Sayfa",
+    "howItWorks": "Nasıl Çalışır",
+    "industries": "Sektörler",
+    "aiProcurement": "Yapay Zeka Tedarik",
+    "pricing": "Fiyatlandırma",
+    "login": "Giriş Yap",
+    "register": "Kayıt Ol",
+    "dashboard": "Kontrol Paneli"
+  },
+  "controls": {
+    "languageLabel": "Dil",
+    "themeLabel": "Tema",
+    "themeLight": "Açık",
+    "themeDark": "Koyu",
+    "menuToggle": "Gezinme menüsünü aç/kapat"
+  },
+  "hero": {
+    "badge": "Kurumsal B2B Satın Alma ve Tedarikçi İstihbaratı",
+    "title": "Küresel Tedarikçileri Keşfedin ve Teklif Taleplerini Hassasiyetle Yönetin",
+    "subtitle": "IRONCREST GLOBAL; dış ticaret firmaları, müteahhitler, üreticiler ve büyük işletmelerin satın alma taleplerini yapılandırmasına, teklifleri karşılaştırmasına ve onay süreçlerini yönetmesine yardımcı olur.",
+    "primaryCta": "Şirketi Kaydet",
+    "secondaryCta": "Demo Talep Et"
+  },
+  "homePreview": {"prepareSupplier":"Tedarikçi e-postası ve mektubu hazırla","kicker":"Satın alma çalışma alanı","title":"Satın alma iş akışı","reviewed":"İnsan tarafından incelenir","boqTitle":"BOQ gereksinimleri","boqDesc":"Kalemler, özellikler, miktarlar","supplierTitle":"Tedarikçi araştırması","supplierDesc":"Kamuya açık kaynaklar ve kanıtlar","quoteTitle":"Teklif incelemesi","quoteDesc":"Fiyat, koşullar, teslimat, uygunluk","rfqDraft":"RFQ taslağı","approval":"Onay ekibinizde kalır","ariaLabel":"Satın alma iş akışının örnek önizlemesi"},
+  "homeAccount": {"signedIn":"Oturum açıldı: {email}","openDashboard":"{email} için panoyu aç","loggingOut":"Oturum kapatılıyor…","logoutError":"Oturum kapatılamadı. Lütfen tekrar deneyin."},
+  "workflow": {
+    "title": "Uçtan Uca Satın Alma İş Akışı",
+    "step1Title": "1. Gereksinimleri ve Metraj Listelerini (BOQ) Tanımlayın",
+    "step1Desc": "Teknik şartnameleri, miktarları ve teslimat noktalarını tam kaynak izlenebilirliğiyle kaydedin.",
+    "step2Title": "2. Tedarikçileri Keşfedin ve Doğrulayın",
+    "step2Desc": "Küresel tedarikçileri ülke, sektör ve doğrulama kanıtlarına göre filtreleyin; tek başına web sitesi varlığı doğrulama sayılmaz.",
+    "step3Title": "3. Teklifleri ve Teslim Maliyetini Karşılaştırın",
+    "step3Desc": "Birim fiyatları, ödeme koşullarını, teslim sürelerini ve gümrük vergilerini gönderim öncesi zorunlu insan onayıyla değerlendirin."
+  },
+  "industries": {
+    "title": "Küresel Ticaret ve Sanayi Sektörleri İçin Tasarlandı",
+    "subtitle": "İnşaat malzemeleri, endüstriyel makineler, tıbbi cihazlar, petrol ve gaz, tarım, gıda ve içecek, ambalaj, otomotiv, bilişim ve yönetici tarafından eklenebilen kategoriler."
+  },
+  "sampleNotice": {
+    "badge": "Örnek İş Akışı Önizlemesi",
+    "quote": "Örnek iş akışı: bir BOQ yükleyin; kalem açıklamalarını, teknik özellikleri, miktarları ve diğer gereksinimleri çıkarın; herkese açık kaynaklardan tedarikçileri araştırın ve yazılı teklifleri karşılaştırın. RFQ taslakları satın alma ekibinizin inceleme ve onayına tabidir.",
+    "author": "Ürünün açıklayıcı örneği — müşteri yorumu veya doğrulanmış tedarikçi teklifi değildir."
+  },
+  "footer": {
+    "rights": "Tüm hakları saklıdır.",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları",
+    "contact": "İletişim"
+  }
+}

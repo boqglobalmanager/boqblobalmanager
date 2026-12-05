@@ -1,0 +1,180 @@
+<!-- pages/settings/billing.html -->
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Subscription, AI Credits &amp; Support — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — Billing &amp; Support</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="../../pricing.html">Pricing</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <p id="billing-status" class="card" style="padding: 0.85rem 1.1rem; margin-bottom: 1.5rem;">
+          Loading subscription, AI credit usage, and support tickets...
+        </p>
+
+        <div class="grid-3">
+          <section class="card">
+            <h3>Subscription &amp; AI Credits</h3>
+            <p id="sub-summary">No active subscription yet.</p>
+            <p id="credit-summary">Credits: -</p>
+
+            <form id="plan-form">
+              <p>
+                <label>Plan<br />
+                  <select id="plan-select" style="width: 100%; padding: 0.45rem;">
+                    <option value="starter_b2b">Starter B2B ($149/mo — 250 credits)</option>
+                    <option value="growth_enterprise">Growth &amp; Multi-Team ($499/mo — 1,500 credits)</option>
+                    <option value="global_industrial">Global Industrial ($1,290/mo — 6,000 credits)</option>
+                  </select>
+                </label>
+              </p>
+              <button class="btn btn-primary" type="submit">Activate / Switch Plan</button>
+            </form>
+
+            <form id="credit-form" style="margin-top: 1rem;">
+              <p>
+                <label>Allocate Additional AI Credits<br />
+                  <input id="credit-add" type="number" min="1" max="100000" value="100" required style="width: 100%; padding: 0.45rem;" />
+                </label>
+              </p>
+              <button class="btn btn-secondary" type="submit">Add Credits</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h3>Invoices &amp; Payments</h3>
+            <ul id="invoices-list" style="padding-inline-start: 1.1rem;"></ul>
+          </section>
+
+          <section class="card">
+            <h3>Customer Support Tickets</h3>
+            <form id="ticket-form">
+              <p><input id="tkt-subject" type="text" placeholder="Ticket Subject" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p>
+                <select id="tkt-category" style="width: 100%; padding: 0.45rem;">
+                  <option value="general">General</option>
+                  <option value="billing">Billing</option>
+                  <option value="ai_credits">AI Credits</option>
+                  <option value="email_integration">Email Integration</option>
+                  <option value="procurement">Procurement</option>
+                </select>
+              </p>
+              <p><textarea id="tkt-message" rows="3" placeholder="Describe your request..." required style="width: 100%; padding: 0.45rem;"></textarea></p>
+              <button class="btn btn-primary" type="submit">Submit Support Ticket</button>
+            </form>
+            <ul id="tickets-list" style="padding-inline-start: 1.1rem; margin-top: 0.75rem;"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { APP_CONFIG } from "../../assets/js/config.js";
+      import {
+        getCommercialOverview,
+        selectSubscriptionPlan,
+        allocateAiCredits,
+        createSupportTicket
+      } from "../../assets/js/modules/settings.js";
+
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      const statusEl = document.getElementById("billing-status");
+
+      const queryPlan = new URLSearchParams(window.location.search).get("plan");
+      if (queryPlan) {
+        const sel = document.getElementById("plan-select");
+        if ([...sel.options].some((o) => o.value === queryPlan)) {
+          sel.value = queryPlan;
+        }
+      }
+
+      async function refreshBilling() {
+        const data = await getCommercialOverview(orgId);
+        document.getElementById("sub-summary").textContent = data.subscription
+          ? `Current Plan: ${data.subscription.plan_code} (${data.subscription.status})`
+          : "No active subscription record yet.";
+
+        document.getElementById("credit-summary").textContent =
+          `AI Credits — Used: ${data.creditSummary.usedInPeriod} / ${data.creditSummary.monthlyAllowance} (Remaining: ${data.creditSummary.remainingCredits})`;
+
+        const invList = document.getElementById("invoices-list");
+        invList.innerHTML = "";
+        (data.invoices || []).forEach((inv) => {
+          const li = document.createElement("li");
+          li.textContent = `Invoice $${(inv.amount_cents / 100).toFixed(2)} ${inv.currency} — ${inv.status}`;
+          invList.appendChild(li);
+        });
+
+        const tktList = document.getElementById("tickets-list");
+        tktList.innerHTML = "";
+        (data.tickets || []).forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = `[${t.status}] ${t.subject} (${t.category})`;
+          tktList.appendChild(li);
+        });
+      }
+
+      document.getElementById("plan-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await selectSubscriptionPlan(document.getElementById("plan-select").value, "manual_invoice", orgId);
+          statusEl.textContent = "Subscription plan and invoice recorded.";
+          await refreshBilling();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      document.getElementById("credit-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await allocateAiCredits(Number(document.getElementById("credit-add").value), "org_top_up", orgId);
+          statusEl.textContent = "AI credits allocated.";
+          await refreshBilling();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      document.getElementById("ticket-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await createSupportTicket(
+            {
+              subject: document.getElementById("tkt-subject").value.trim(),
+              category: document.getElementById("tkt-category").value,
+              message: document.getElementById("tkt-message").value.trim()
+            },
+            orgId
+          );
+          e.target.reset();
+          statusEl.textContent = "Support ticket submitted.";
+          await refreshBilling();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      refreshBilling().catch((err) => {
+        statusEl.textContent = err.message;
+      });
+    </script>
+  </body>
+</html>

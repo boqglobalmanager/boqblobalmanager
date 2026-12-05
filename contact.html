@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Contact — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="./assets/css/variables.css" />
+    <link rel="stylesheet" href="./assets/css/themes.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <link rel="stylesheet" href="./assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="./index.html">
+          <div>
+            <div class="brand-title" data-i18n="brand.name">IRONCREST GLOBAL</div>
+            <div class="brand-tagline" data-i18n="brand.tagline">Intelligent Global Procurement</div>
+          </div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="./about.html">About</a>
+          <a class="btn btn-secondary" href="./industries.html" data-i18n="nav.industries">Industries</a>
+          <a class="btn btn-secondary" href="./pricing.html" data-i18n="nav.pricing">Pricing</a>
+          <a class="btn btn-primary" href="./register.html" data-i18n="nav.register">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <h1 class="section-heading">Contact IRONCREST GLOBAL</h1>
+        <p class="section-subtitle">
+          Reach out for enterprise onboarding, procurement workflow demos, or support inquiries.
+          Authenticated organization members can also submit tracked tickets directly from Billing &amp; Support.
+        </p>
+
+        <div class="card" style="max-width: 640px;">
+          <form id="public-contact-form">
+            <p>
+              <label>Full Name<br />
+                <input id="cnt-name" type="text" required style="width: 100%; padding: 0.5rem;" />
+              </label>
+            </p>
+            <p>
+              <label>Work Email<br />
+                <input id="cnt-email" type="email" required style="width: 100%; padding: 0.5rem;" />
+              </label>
+            </p>
+            <p>
+              <label>Company &amp; Inquiry Details<br />
+                <textarea id="cnt-message" rows="4" required style="width: 100%; padding: 0.5rem;"></textarea>
+              </label>
+            </p>
+            <button class="btn btn-primary" type="submit">Prepare Inquiry Summary</button>
+          </form>
+          <p id="cnt-status" style="margin-top: 0.75rem; color: var(--text-secondary);"></p>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <p><span data-i18n="brand.name">IRONCREST GLOBAL</span> — <span data-i18n="footer.rights">All rights reserved.</span></p>
+      </div>
+    </footer>
+
+    <script type="module" src="./assets/js/app.js"></script>
+    <script type="module">
+      document.getElementById("public-contact-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("cnt-name").value.trim();
+        const email = document.getElementById("cnt-email").value.trim();
+        document.getElementById("cnt-status").textContent =
+          `Inquiry prepared for ${name} (${email}). Connect a backend contact endpoint or sign in to submit an organization support ticket.`;
+      });
+    </script>
+  </body>
+</html>

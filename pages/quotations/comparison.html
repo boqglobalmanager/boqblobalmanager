@@ -1,0 +1,168 @@
+<!-- pages/quotations/comparison.html -->
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quotation Comparison &amp; Landed Cost — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — Quotation &amp; Landed Cost</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="../procurement/ai-assistant.html">AI Assistant</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <div class="grid-3">
+          <section class="card">
+            <h3>Import &amp; Landed Cost Calculator</h3>
+            <form id="landed-form">
+              <p><input id="lc-desc" type="text" placeholder="Item Description" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p style="display: flex; gap: 0.5rem;">
+                <input id="lc-qty" type="number" step="any" min="0.0001" placeholder="Qty" required style="width: 50%; padding: 0.45rem;" />
+                <input id="lc-price" type="number" step="any" min="0" placeholder="Unit Price" required style="width: 50%; padding: 0.45rem;" />
+              </p>
+              <p style="display: flex; gap: 0.5rem;">
+                <input id="lc-freight" type="number" step="any" min="0" value="0" placeholder="Freight" style="width: 50%; padding: 0.45rem;" />
+                <input id="lc-duty" type="number" step="any" min="0" value="0" placeholder="Customs Duty" style="width: 50%; padding: 0.45rem;" />
+              </p>
+              <p style="display: flex; gap: 0.5rem;">
+                <input id="lc-insurance" type="number" step="any" min="0" value="0" placeholder="Insurance" style="width: 50%; padding: 0.45rem;" />
+                <input id="lc-clearance" type="number" step="any" min="0" value="0" placeholder="Clearance &amp; Port" style="width: 50%; padding: 0.45rem;" />
+              </p>
+              <p>
+                <label>Duty Source Classification<br />
+                  <select id="lc-duty-source" style="width: 100%; padding: 0.45rem;">
+                    <option value="estimated">Estimated / Assumed Rate (Not Official)</option>
+                    <option value="official_customs">Official Customs Source</option>
+                  </select>
+                </label>
+              </p>
+              <button class="btn btn-primary" type="submit">Calculate Landed Cost</button>
+            </form>
+            <div id="landed-output" style="margin-top: 0.75rem;"></div>
+          </section>
+
+          <section class="card" style="grid-column: span 2;">
+            <h3>Quotation Comparison (Non-Price Factors Included)</h3>
+            <p style="color: var(--text-secondary);">
+              Compare two supplier quotations side-by-side. Lowest total landed cost is highlighted for
+              reference only—always check missing terms, lead time, and technical compliance.
+            </p>
+            <form id="compare-form">
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem;">
+                <div>
+                  <strong>Offer A</strong>
+                  <p><input id="oa-name" type="text" placeholder="Supplier A Name" required style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="oa-qty" type="number" step="any" min="0.0001" placeholder="Quantity" required style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="oa-unit-price" type="number" step="any" min="0" placeholder="Unit Price" required style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="oa-extras" type="number" step="any" min="0" value="0" placeholder="Freight + Duty + Charges" style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="oa-lead" type="number" min="0" placeholder="Lead Time (days)" style="width: 100%; padding: 0.4rem;" /></p>
+                </div>
+                <div>
+                  <strong>Offer B</strong>
+                  <p><input id="ob-name" type="text" placeholder="Supplier B Name" required style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="ob-qty" type="number" step="any" min="0.0001" placeholder="Quantity" required style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="ob-unit-price" type="number" step="any" min="0" placeholder="Unit Price" required style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="ob-extras" type="number" step="any" min="0" value="0" placeholder="Freight + Duty + Charges" style="width: 100%; padding: 0.4rem;" /></p>
+                  <p><input id="ob-lead" type="number" min="0" placeholder="Lead Time (days)" style="width: 100%; padding: 0.4rem;" /></p>
+                </div>
+              </div>
+              <button class="btn btn-primary" type="submit">Evaluate Quotations</button>
+            </form>
+            <div id="compare-output" style="margin-top: 0.75rem;"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { calculateLandedCost, evaluateQuotations } from "../../assets/js/services/quotation-service.js";
+      import { APP_CONFIG } from "../../assets/js/config.js";
+
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+
+      document.getElementById("landed-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const out = document.getElementById("landed-output");
+        try {
+          const res = await calculateLandedCost(
+            {
+              item_description: document.getElementById("lc-desc").value.trim(),
+              quantity: Number(document.getElementById("lc-qty").value),
+              unit_price: Number(document.getElementById("lc-price").value),
+              freight: Number(document.getElementById("lc-freight").value || 0),
+              customs_duty: Number(document.getElementById("lc-duty").value || 0),
+              insurance: Number(document.getElementById("lc-insurance").value || 0),
+              port_charges: Number(document.getElementById("lc-clearance").value || 0),
+              duty_source_type: document.getElementById("lc-duty-source").value
+            },
+            orgId
+          );
+          out.innerHTML = `
+            <p><strong>Total Landed Cost:</strong> ${res.totalLandedCost.toFixed(2)} ${res.baseCurrency}</p>
+            <p><strong>Unit Landed Cost:</strong> ${res.unitLandedCost.toFixed(4)} ${res.baseCurrency}</p>
+            <p><strong>Duty Label:</strong> ${res.dutyClassification}</p>
+            <p style="font-size: 0.85rem; color: var(--text-secondary);">${res.disclaimer}</p>
+          `;
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      });
+
+      document.getElementById("compare-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const out = document.getElementById("compare-output");
+        try {
+          const res = await evaluateQuotations(
+            {
+              offers: [
+                {
+                  supplier_name: document.getElementById("oa-name").value.trim(),
+                  quantity: Number(document.getElementById("oa-qty").value),
+                  unit_price: Number(document.getElementById("oa-unit-price").value),
+                  freight: Number(document.getElementById("oa-extras").value || 0),
+                  delivery_lead_time_days: document.getElementById("oa-lead").value || null
+                },
+                {
+                  supplier_name: document.getElementById("ob-name").value.trim(),
+                  quantity: Number(document.getElementById("ob-qty").value),
+                  unit_price: Number(document.getElementById("ob-unit-price").value),
+                  freight: Number(document.getElementById("ob-extras").value || 0),
+                  delivery_lead_time_days: document.getElementById("ob-lead").value || null
+                }
+              ]
+            },
+            orgId
+          );
+
+          out.innerHTML = `
+            <p style="font-size: 0.88rem; color: var(--text-secondary);">${res.policyNote}</p>
+            <ul>
+              ${res.offersByLandedCost
+                .map(
+                  (o) =>
+                    `<li><strong>${o.supplierName}:</strong> Total Landed ${o.totalLandedCost.toFixed(2)} ${o.currency} (Unit: ${o.unitLandedCost.toFixed(4)}) | Lead: ${o.deliveryLeadTimeDays ?? "Missing"} days | Missing fields: ${o.missingFields.length ? o.missingFields.join(", ") : "None"}</li>`
+                )
+                .join("")}
+            </ul>
+          `;
+        } catch (err) {
+          out.textContent = err.message;
+        }
+      });
+    </script>
+  </body>
+</html>

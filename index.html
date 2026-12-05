@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>IRONCREST GLOBAL — Intelligent Global Procurement</title>
+    <link rel="stylesheet" href="./assets/css/variables.css" />
+    <link rel="stylesheet" href="./assets/css/themes.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <link rel="stylesheet" href="./assets/css/rtl.css" />
+    <link rel="icon" type="image/png" href="./assets/images/Ironcrest%20Global%20Logistics%20Emblem.png" />
+    <style>
+      .home-hero { position:relative; isolation:isolate; overflow:hidden; min-height:520px; padding-block:clamp(4rem,8vw,7rem); background:linear-gradient(115deg,#071426 4%,#102d50 48%,#153e5b 100%); }
+      .home-header { position:sticky; background:rgba(255,255,255,.94); backdrop-filter:blur(16px); border-bottom:1px solid rgba(11,31,58,.1); box-shadow:0 8px 28px rgba(11,31,58,.07); }
+      .home-header::after { content:""; position:absolute; inset:auto 0 -1px; height:2px; background:linear-gradient(90deg,transparent,#1aa99d 25%,#f0bd54 52%,#d99125 72%,transparent); background-size:220% 100%; animation:gold-flow 12s linear infinite; }
+      .home-header .header-inner { min-height:78px; }
+      .home-header .brand-link { flex-shrink:0; gap:.8rem; }
+      .home-header .brand-link::before { width:46px; height:46px; flex-basis:46px; border-radius:12px; filter:drop-shadow(0 4px 8px rgba(11,31,58,.13)); }
+      .home-header .brand-title { font-size:.96rem; letter-spacing:.075em; }
+      .home-header .brand-tagline { margin-top:.12rem; font-size:.72rem; letter-spacing:.035em; }
+      .home-header .nav-links { gap:.35rem; }
+      .home-header .nav-links a:not(.btn) { position:relative; padding:.55rem .7rem; border-radius:8px; transition:color .2s ease,background-color .2s ease; }
+      .home-header .nav-links a:not(.btn):hover,.home-header .nav-links a:not(.btn):focus-visible { color:#9a6410; background:rgba(226,173,66,.1); }
+      .home-header .nav-links .btn-primary { color:#172233; border-color:#e6b64d; background:linear-gradient(110deg,#f9d77e,#e6ad3b,#f8d987); box-shadow:0 5px 14px rgba(194,137,30,.2); }
+      .home-header .toolbar-controls { gap:.45rem; }
+      .home-header .control-select,.home-header #home-account-link { min-height:38px; border-radius:9px; background-color:rgba(255,255,255,.7); }
+      .home-header #home-account-link { font-size:.8rem; }
+      :root[data-theme="dark"] .home-header { background:rgba(7,20,38,.94); border-bottom-color:rgba(240,189,84,.25); }
+      :root[data-theme="dark"] .home-header .nav-links a:not(.btn):hover,:root[data-theme="dark"] .home-header .nav-links a:not(.btn):focus-visible { color:#ffd879; background:rgba(226,173,66,.13); }
+      :root[data-theme="dark"] .home-header .control-select,:root[data-theme="dark"] .home-header #home-account-link { background-color:rgba(14,29,50,.9); }
+      .home-hero::before,.home-hero::after { content:""; position:absolute; z-index:-1; pointer-events:none; }
+      .home-hero::before { width:650px; height:650px; inset:-280px auto auto 28%; border-radius:50%; background:radial-gradient(circle,rgba(245,178,69,.34),rgba(14,165,159,.16) 36%,transparent 70%); filter:blur(12px); animation:hero-glow-drift 13s ease-in-out infinite alternate; }
+      .home-hero::after { inset:0; opacity:.16; background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px); background-size:52px 52px; mask-image:linear-gradient(90deg,transparent,#000 55%,transparent); }
+      .home-hero-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(320px,.8fr); align-items:center; gap:clamp(2rem,6vw,5rem); position:relative; z-index:1; }
+      .home-hero .hero-badge { color:#ffe3a1; background:rgba(245,178,69,.12); border:1px solid rgba(245,178,69,.42); letter-spacing:.04em; }
+      .home-hero h1 { font-size:clamp(2.5rem,5.3vw,4.65rem); max-width:13ch; letter-spacing:-.045em; }
+      .home-hero p { max-width:58ch; color:#d4dfec; font-size:1.06rem; }
+      .home-hero .btn-primary { color:#1d2430; border-color:#ffd071; background:linear-gradient(110deg,#f8c75e,#e5a62e,#ffdf88,#e9ad38); background-size:220% 100%; box-shadow:0 8px 24px rgba(225,160,43,.22); animation:gold-flow 7s ease-in-out infinite; }
+      .home-hero .btn-primary:hover { transform:translateY(-2px); box-shadow:0 12px 30px rgba(225,160,43,.34); }
+      .home-hero .btn-secondary { background:rgba(255,255,255,.06); backdrop-filter:blur(8px); }
+      .hero-workspace { position:relative; padding:1.15rem; border:1px solid rgba(255,255,255,.2); border-radius:20px; background:linear-gradient(145deg,rgba(255,255,255,.13),rgba(255,255,255,.055)); box-shadow:0 24px 70px rgba(0,0,0,.28); backdrop-filter:blur(16px); animation:workspace-float 7s ease-in-out infinite; }
+      .hero-workspace::before { content:""; position:absolute; inset:-1px; z-index:-1; border-radius:inherit; padding:1px; background:linear-gradient(135deg,rgba(255,218,128,.8),transparent 38%,rgba(56,210,195,.65),transparent 78%,rgba(255,218,128,.75)); background-size:220% 220%; animation:gold-flow 9s linear infinite; mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0); mask-composite:exclude; }
+      .workspace-top { display:flex; justify-content:space-between; align-items:center; gap:1rem; color:#f8fafc; padding:.35rem .3rem 1rem; }
+      .workspace-top strong { font-size:.98rem; }
+      .workspace-kicker { color:#f7cd77; font-size:.67rem; letter-spacing:.16em; text-transform:uppercase; }
+      .workspace-status { display:inline-flex; align-items:center; gap:.4rem; padding:.32rem .6rem; border:1px solid rgba(91,220,183,.28); border-radius:999px; color:#baf4dc; background:rgba(28,157,123,.13); font-size:.72rem; }
+      .workspace-status::before { content:""; width:7px; height:7px; border-radius:50%; background:#59d6a5; box-shadow:0 0 12px #59d6a5; }
+      .workspace-list { display:grid; gap:.65rem; }
+      .workspace-step { display:grid; grid-template-columns:2.35rem 1fr auto; align-items:center; gap:.8rem; padding:.85rem; border:1px solid rgba(255,255,255,.1); border-radius:12px; background:rgba(6,18,34,.48); color:#f8fafc; }
+      .workspace-step-icon { display:grid; place-items:center; width:2.25rem; height:2.25rem; border-radius:10px; color:#ffdc91; background:linear-gradient(145deg,rgba(234,171,59,.25),rgba(234,171,59,.08)); font-weight:700; }
+      .workspace-step strong { display:block; font-size:.88rem; }
+      .workspace-step small { color:#aabbd0; font-size:.74rem; }
+      .workspace-chevron { color:#e8b64f; font-size:1.15rem; }
+      .workspace-footer { display:flex; justify-content:space-between; gap:1rem; margin-top:.85rem; padding:.75rem .85rem; border-radius:10px; color:#d9e4ef; background:linear-gradient(90deg,rgba(16,185,169,.13),rgba(245,178,69,.13)); font-size:.76rem; }
+      .home-section { position:relative; }
+      .home-section .card { height:100%; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease; }
+      .home-section .card:hover { transform:translateY(-5px); border-color:rgba(202,146,43,.55); box-shadow:0 16px 34px rgba(11,31,58,.11); }
+      .home-section .grid-3 .card { border-top:3px solid transparent; border-image:linear-gradient(90deg,#17a99d,#e3ad42) 1; }
+      .home-sample-card { position:relative; overflow:hidden; border-color:rgba(190,145,61,.38); background:linear-gradient(120deg,var(--bg-surface),var(--bg-subtle)); }
+      .home-sample-card::after { content:""; position:absolute; width:240px; height:240px; right:-105px; top:-140px; border-radius:50%; background:radial-gradient(circle,rgba(230,174,67,.2),transparent 70%); animation:hero-glow-drift 10s ease-in-out infinite alternate; pointer-events:none; }
+      .home-sample-card p[data-i18n="sampleNotice.quote"] { max-width:85ch; }
+      @keyframes gold-flow { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+      @keyframes hero-glow-drift { from { transform:translate3d(-3%,0,0) scale(.95); } to { transform:translate3d(6%,5%,0) scale(1.08); } }
+      @keyframes workspace-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-8px); } }
+      @media (max-width:900px) { .home-hero-grid { grid-template-columns:1fr; } .hero-workspace { max-width:620px; } .home-hero h1 { max-width:16ch; } }
+      @media (max-width:560px) { .home-hero { min-height:0; padding-block:3.5rem; } .workspace-step { grid-template-columns:2.1rem 1fr; } .workspace-chevron { display:none; } .workspace-footer { flex-direction:column; gap:.25rem; } }
+      @media (max-width:900px) { .home-header .header-inner { padding-block:.55rem; } .home-header .toolbar-controls { margin-inline-start:auto; } }
+      @media (max-width:560px) { .home-header .brand-tagline { display:none; } .home-header .brand-link::before { width:40px; height:40px; flex-basis:40px; } .home-header .toolbar-controls { width:100%; justify-content:flex-end; } }
+      @media (prefers-reduced-motion:reduce) { .home-header::after,.home-hero::before,.hero-workspace,.hero-workspace::before,.home-sample-card::after,.home-hero .btn-primary { animation:none !important; } .home-section .card,.home-hero .btn-primary,.home-header .nav-links a { transition:none !important; } }
+    </style>
+  </head>
+  <body>
+    <header class="site-header home-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="./index.html">
+          <div>
+            <div class="brand-title" data-i18n="brand.name">IRONCREST GLOBAL</div>
+            <div class="brand-tagline" data-i18n="brand.tagline">Intelligent Global Procurement</div>
+          </div>
+        </a>
+
+        <button
+          id="menu-toggle"
+          class="btn menu-toggle"
+          type="button"
+          aria-expanded="false"
+          aria-controls="primary-nav"
+          data-i18n="controls.menuToggle"
+        >
+          Menu
+        </button>
+
+        <nav id="primary-nav" class="nav-links" aria-label="Primary Navigation">
+          <a href="./index.html" data-i18n="nav.home">Home</a>
+          <a href="./about.html" data-i18n="nav.howItWorks">How It Works</a>
+          <a href="./pricing.html" data-i18n="nav.pricing">Pricing</a>
+          <a href="./login.html" data-i18n="nav.login">Sign In</a>
+          <a class="btn btn-primary" href="./register.html" data-i18n="nav.register">Get Started</a>
+        </nav>
+
+        <div class="toolbar-controls">
+          <a id="home-account-link" class="btn btn-secondary" href="./dashboard.html" style="max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" aria-live="polite" hidden></a>
+          <select id="locale-select" class="control-select" aria-label="Language"></select>
+          <select id="theme-select" class="control-select" aria-label="Theme">
+            <option value="light" data-i18n="controls.themeLight">Light</option>
+            <option value="dark" data-i18n="controls.themeDark">Dark</option>
+          </select>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero home-hero">
+        <div class="container home-hero-grid">
+          <div>
+          <span class="hero-badge" data-i18n="hero.badge">
+            Enterprise B2B Procurement &amp; Supplier Intelligence
+          </span>
+          <h1 data-i18n="hero.title">Source Global Suppliers and Manage RFQs with Precision</h1>
+          <p data-i18n="hero.subtitle">
+            IRONCREST GLOBAL helps trading companies, contractors, manufacturers, and enterprises
+            structure purchase requirements, evaluate supplier quotations, and govern every approval
+            step.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="./register.html" data-i18n="hero.primaryCta">
+              Register Company
+            </a>
+            <a class="btn btn-secondary" href="./pages/rfq/supplier-correspondence.html" data-i18n="homePreview.prepareSupplier">
+              Prepare Supplier Email &amp; Letter
+            </a>
+            <a class="btn btn-secondary" href="./contact.html" data-i18n="hero.secondaryCta">
+              Request Demo
+            </a>
+          </div>
+          </div>
+          <aside class="hero-workspace" aria-label="Illustrative procurement workflow preview" data-i18n-aria-label="homePreview.ariaLabel">
+            <div class="workspace-top">
+              <div><div class="workspace-kicker" data-i18n="homePreview.kicker">Procurement workspace</div><strong data-i18n="homePreview.title">Procurement workflow</strong></div>
+              <span class="workspace-status" data-i18n="homePreview.reviewed">Human-reviewed</span>
+            </div>
+            <div class="workspace-list">
+              <div class="workspace-step"><span class="workspace-step-icon">01</span><span><strong data-i18n="homePreview.boqTitle">BOQ requirements</strong><small data-i18n="homePreview.boqDesc">Items, specifications, quantities</small></span><span class="workspace-chevron">↗</span></div>
+              <div class="workspace-step"><span class="workspace-step-icon">02</span><span><strong data-i18n="homePreview.supplierTitle">Supplier research</strong><small data-i18n="homePreview.supplierDesc">Public sources and evidence</small></span><span class="workspace-chevron">↗</span></div>
+              <div class="workspace-step"><span class="workspace-step-icon">03</span><span><strong data-i18n="homePreview.quoteTitle">Quotation review</strong><small data-i18n="homePreview.quoteDesc">Price, terms, delivery, compliance</small></span><span class="workspace-chevron">↗</span></div>
+            </div>
+            <div class="workspace-footer"><span data-i18n="homePreview.rfqDraft">RFQ draft</span><strong data-i18n="homePreview.approval">Approval stays with your team</strong></div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="section home-section">
+        <div class="container">
+          <h2 class="section-heading" data-i18n="workflow.title">End-to-End Procurement Workflow</h2>
+          <div class="grid-3">
+            <article class="card">
+              <h3 data-i18n="workflow.step1Title">1. Define Requirements &amp; BOQs</h3>
+              <p data-i18n="workflow.step1Desc">
+                Capture technical specifications, quantities, and delivery destinations with full source
+                traceability.
+              </p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="workflow.step2Title">2. Discover &amp; Verify Suppliers</h3>
+              <p data-i18n="workflow.step2Desc">
+                Filter global suppliers by region, industry, and verification evidence—never treating a
+                website alone as proof.
+              </p>
+            </article>
+            <article class="card">
+              <h3 data-i18n="workflow.step3Title">3. Compare Quotations &amp; Landed Cost</h3>
+              <p data-i18n="workflow.step3Desc">
+                Benchmark unit prices, terms, lead times, and duties with human approval gates before
+                sending or committing.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section home-section">
+        <div class="container">
+          <h2 class="section-heading" data-i18n="industries.title">
+            Built Across Global Commercial Sectors
+          </h2>
+          <p class="section-subtitle" data-i18n="industries.subtitle">
+            Construction materials, industrial machinery, healthcare supplies, oil &amp; gas,
+            agriculture, food &amp; beverage, packaging, automotive, IT, and admin-managed
+            categories.
+          </p>
+
+          <article class="card home-sample-card">
+            <span class="sample-badge" data-i18n="sampleNotice.badge">Sample Preview Content</span>
+            <p data-i18n="sampleNotice.quote">
+              Structured BOQ comparison and explicit approval checkpoints cut our RFQ turnaround time
+              while keeping final sign-off strictly with our procurement team.
+            </p>
+            <p style="margin-top: 0.75rem; font-weight: 600;" data-i18n="sampleNotice.author">
+              Sample Enterprise Procurement Team (Illustrative Placeholder)
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div>
+          <strong data-i18n="brand.name">IRONCREST GLOBAL</strong> —
+          <span data-i18n="footer.rights">All rights reserved.</span>
+        </div>
+        <div class="footer-links">
+          <a href="./contact.html" data-i18n="footer.contact">Contact</a>
+          <a href="./about.html" data-i18n="footer.privacy">Privacy Policy</a>
+          <a href="./about.html" data-i18n="footer.terms">Terms &amp; Conditions</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="./assets/js/app.js"></script>
+  </body>
+</html>

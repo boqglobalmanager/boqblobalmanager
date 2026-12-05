@@ -1,0 +1,63 @@
+<!-- pricing.html -->
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pricing &amp; Plans — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="./assets/css/variables.css" />
+    <link rel="stylesheet" href="./assets/css/themes.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <link rel="stylesheet" href="./assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="./index.html">
+          <div>
+            <div class="brand-title" data-i18n="brand.name">IRONCREST GLOBAL</div>
+            <div class="brand-tagline" data-i18n="nav.pricing">Pricing</div>
+          </div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="./pages/settings/billing.html">Billing &amp; Credits</a>
+          <a class="btn btn-primary" href="./register.html" data-i18n="nav.register">Get Started</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <h1 class="section-heading">Subscription Plans &amp; AI Credit Allowances</h1>
+        <p class="section-subtitle">
+          Select a plan aligned to your procurement volume and team size. Live payment processor
+          webhooks are configured separately on the backend before production billing collection.
+        </p>
+        <div id="plans-grid" class="grid-3"></div>
+      </div>
+    </main>
+
+    <script type="module" src="./assets/js/app.js"></script>
+    <script type="module">
+      import { SUBSCRIPTION_PLANS } from "./assets/js/modules/settings.js";
+
+      const grid = document.getElementById("plans-grid");
+      SUBSCRIPTION_PLANS.forEach((plan) => {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML = `
+          <h3>${plan.name}</h3>
+          <p style="font-size: 1.4rem; font-weight: 700; margin-bottom: 0.5rem;">
+            $${(plan.monthlyCents / 100).toFixed(0)} ${plan.currency} / month
+          </p>
+          <p style="margin-bottom: 0.5rem;"><strong>Monthly AI Credits:</strong> ${plan.aiCreditsMonthly}</p>
+          <p style="margin-bottom: 1rem;">${plan.summary}</p>
+          <a class="btn btn-primary" href="./pages/settings/billing.html?plan=${encodeURIComponent(plan.code)}">
+            Manage in Billing
+          </a>
+        `;
+        grid.appendChild(card);
+      });
+    </script>
+  </body>
+</html>

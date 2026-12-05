@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Platform Administration — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — Platform Admin</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="../settings/billing.html">Billing &amp; Credits</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <p id="admin-banner" class="card" style="padding: 0.85rem 1.1rem; margin-bottom: 1.5rem;">
+          Loading platform administration metrics...
+        </p>
+
+        <div id="admin-kpis" class="grid-3" style="margin-bottom: 1.5rem;"></div>
+
+        <div class="grid-3">
+          <section class="card">
+            <h3>Organizations &amp; Plan Control</h3>
+            <ul id="admin-orgs-list" style="padding-inline-start: 1.1rem;"></ul>
+            <form id="admin-sub-form" style="margin-top: 0.75rem;">
+              <p><input id="adm-org-id" type="text" placeholder="Target Organization UUID" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p>
+                <select id="adm-plan-code" style="width: 100%; padding: 0.45rem;">
+                  <option value="starter_b2b">Starter B2B (250 credits)</option>
+                  <option value="growth_enterprise">Growth &amp; Multi-Team (1,500 credits)</option>
+                  <option value="global_industrial">Global Industrial (6,000 credits)</option>
+                </select>
+              </p>
+              <button class="btn btn-primary" type="submit">Apply Plan</button>
+            </form>
+            <form id="admin-credit-form" style="margin-top: 0.75rem;">
+              <p><input id="adm-credit-delta" type="number" step="1" value="250" placeholder="Credit Delta (e.g. 250 or -50)" required style="width: 100%; padding: 0.45rem;" /></p>
+              <button class="btn btn-secondary" type="submit">Adjust Monthly Credits</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h3>Recent Audit Logs</h3>
+            <ul id="admin-audit-list" style="padding-inline-start: 1.1rem;"></ul>
+          </section>
+
+          <section class="card">
+            <h3>Support Tickets</h3>
+            <ul id="admin-tickets-list" style="padding-inline-start: 1.1rem;"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { APP_CONFIG } from "../../assets/js/config.js";
+      import {
+        getPlatformAdminOverview,
+        updateOrganizationPlanAsAdmin,
+        adjustOrganizationCreditsAsAdmin
+      } from "../../assets/js/modules/platform-admin.js";
+
+      const activeOrgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      const banner = document.getElementById("admin-banner");
+
+      async function loadAdmin() {
+        const data = await getPlatformAdminOverview(activeOrgId);
+        const m = data.metrics;
+        banner.textContent = "Platform administration session verified.";
+
+        document.getElementById("admin-kpis").innerHTML = `
+          <article class="card"><strong>Organizations</strong><p style="font-size:1.35rem;margin:0.25rem 0 0;">${m.organizationCount}</p></article>
+          <article class="card"><strong>Active Subscriptions &amp; AI Credits Used</strong><p style="font-size:1.35rem;margin:0.25rem 0 0;">${m.activeSubscriptionCount} subs / ${m.totalCreditsConsumed} credits</p></article>
+          <article class="card"><strong>Open Support Tickets</strong><p style="font-size:1.35rem;margin:0.25rem 0 0;">${m.openTicketsCount}</p></article>
+        `;
+
+        const orgsEl = document.getElementById("admin-orgs-list");
+        orgsEl.innerHTML = "";
+        (data.organizations || []).forEach((o) => {
+          const li = document.createElement("li");
+          li.textContent = `${o.name} (${o.id}) — Mail: ${o.email_mode}`;
+          orgsEl.appendChild(li);
+        });
+
+        const auditEl = document.getElementById("admin-audit-list");
+        auditEl.innerHTML = "";
+        (data.auditLogs || []).forEach((a) => {
+          const li = document.createElement("li");
+          li.textContent = `${a.action} on ${a.entity_type} (${a.entity_id || "-"})`;
+          auditEl.appendChild(li);
+        });
+
+        const ticketsEl = document.getElementById("admin-tickets-list");
+        ticketsEl.innerHTML = "";
+        (data.supportTickets || []).forEach((t) => {
+          const li = document.createElement("li");
+          li.textContent = `[${t.status}] ${t.subject} — ${t.category}`;
+          ticketsEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("admin-sub-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await updateOrganizationPlanAsAdmin(
+            document.getElementById("adm-org-id").value.trim(),
+            document.getElementById("adm-plan-code").value,
+            activeOrgId
+          );
+          banner.textContent = "Organization subscription updated and logged to audit trail.";
+          await loadAdmin();
+        } catch (err) {
+          banner.textContent = err.message;
+        }
+      });
+
+      document.getElementById("admin-credit-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await adjustOrganizationCreditsAsAdmin(
+            document.getElementById("adm-org-id").value.trim(),
+            Number(document.getElementById("adm-credit-delta").value),
+            "platform_admin_adjustment",
+            activeOrgId
+          );
+          banner.textContent = "Organization monthly AI credit allowance adjusted.";
+          await loadAdmin();
+        } catch (err) {
+          banner.textContent = err.message;
+        }
+      });
+
+      loadAdmin().catch((err) => {
+        banner.textContent = `Access notice: ${err.message}`;
+      });
+    </script>
+  </body>
+</html>

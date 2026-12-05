@@ -1,0 +1,85 @@
+{
+  "brand": {
+    "name": "IRONCREST GLOBAL",
+    "tagline": "Intelligent Global Procurement"
+  },
+  "nav": {
+    "home": "Home",
+    "howItWorks": "How It Works",
+    "industries": "Industries",
+    "aiProcurement": "AI Procurement",
+    "pricing": "Pricing",
+    "login": "Sign In",
+    "register": "Get Started",
+    "dashboard": "Dashboard"
+  },
+  "controls": {
+    "languageLabel": "Language",
+    "themeLabel": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "menuToggle": "Toggle navigation menu"
+  },
+  "hero": {
+    "badge": "Enterprise B2B Procurement & Supplier Intelligence",
+    "title": "Source Global Suppliers and Manage RFQs with Precision",
+    "subtitle": "IRONCREST GLOBAL helps trading companies, contractors, manufacturers, and enterprises structure purchase requirements, evaluate supplier quotations, and govern every approval step.",
+    "primaryCta": "Register Company",
+    "secondaryCta": "Request Demo"
+  },
+  "homePreview": {"prepareSupplier":"Prepare Supplier Email & Letter","kicker":"Procurement workspace","title":"Procurement workflow","reviewed":"Human-reviewed","boqTitle":"BOQ requirements","boqDesc":"Items, specifications, quantities","supplierTitle":"Supplier research","supplierDesc":"Public sources and evidence","quoteTitle":"Quotation review","quoteDesc":"Price, terms, delivery, compliance","rfqDraft":"RFQ draft","approval":"Approval stays with your team","ariaLabel":"Illustrative procurement workflow preview"},
+  "homeAccount": {"signedIn":"Signed in: {email}","openDashboard":"Open dashboard for {email}","loggingOut":"Logging out…","logoutError":"Could not log out. Please try again."},
+  "workflow": {
+    "title": "End-to-End Procurement Workflow",
+    "step1Title": "1. Define Requirements & BOQs",
+    "step1Desc": "Capture technical specifications, quantities, and delivery destinations with full source traceability.",
+    "step2Title": "2. Discover & Verify Suppliers",
+    "step2Desc": "Filter global suppliers by region, industry, and verification evidence—never treating a website alone as proof.",
+    "step3Title": "3. Compare Quotations & Landed Cost",
+    "step3Desc": "Benchmark unit prices, terms, lead times, and duties with human approval gates before sending or committing."
+  },
+  "industries": {
+    "title": "Built Across Global Commercial Sectors",
+    "subtitle": "Construction materials, industrial machinery, healthcare supplies, oil & gas, agriculture, food & beverage, packaging, automotive, IT, and admin-managed categories."
+  },
+  "sampleNotice": {
+    "badge": "Illustrative Workflow Preview",
+    "quote": "Example workflow: upload a BOQ; extract item descriptions, specifications, quantities, and other requirements; research suppliers using public sources; then compare written quotations. RFQ drafts remain subject to your procurement team's review and approval.",
+    "author": "Illustrative product example — not a customer testimonial or verified supplier quotation."
+  },
+  "footer": {
+    "rights": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms & Conditions",
+    "contact": "Contact"
+  },
+  "dashboard": {
+    "title": "Procurement Workspace",
+    "loading": "Loading active organization session...",
+    "notSignedIn": "Not signed in. Sign in via /login.html to load live organisation data.",
+    "noOrganization": "Signed in, but no active organisation membership was found. Complete registration or contact an administrator.",
+    "activeOrganization": "Active Organisation",
+    "signOut": "Sign Out",
+    "projects": "1. Procurement Project",
+    "boq": "2. BOQ Item & CSV Import",
+    "supplierRfq": "3. Supplier & RFQ",
+    "refCode": "Ref Code (e.g. PRJ-2026-01)",
+    "projectTitle": "Project Title",
+    "destinationCountry": "Destination Country",
+    "createProject": "Create Project",
+    "itemNumber": "Item # (e.g. 1.1)",
+    "itemDescription": "Item Description & Spec",
+    "quantity": "Qty",
+    "unit": "Unit (tons, pcs)",
+    "addBoqItem": "Add BOQ Item",
+    "exportCsv": "Export CSV",
+    "supplierName": "Supplier Company Name",
+    "country": "Country",
+    "sourceUrl": "Source URL (optional)",
+    "addSupplier": "Add Supplier",
+    "rfqNumber": "RFQ # (e.g. RFQ-101)",
+    "rfqTitle": "RFQ Title",
+    "deliveryDestination": "Delivery Destination",
+    "createDraftRfq": "Create Draft RFQ"
+  }
+}

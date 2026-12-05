@@ -1,0 +1,54 @@
+{
+  "brand": {
+    "name": "IRONCREST GLOBAL",
+    "tagline": "Platforma Kirîna Cîhanî ya Jîr"
+  },
+  "nav": {
+    "home": "Destpêk",
+    "howItWorks": "Çawa Dixebite",
+    "industries": "Sektor",
+    "aiProcurement": "Kirîna bi Zîrekiya Çêkirî",
+    "pricing": "Biha",
+    "login": "Têketin",
+    "register": "Qeyd Bibe",
+    "dashboard": "Panel"
+  },
+  "controls": {
+    "languageLabel": "Ziman",
+    "themeLabel": "Rûerd",
+    "themeLight": "Ronahî",
+    "themeDark": "Tarî",
+    "menuToggle": "Menuya navîgasyonê veke/bigire"
+  },
+  "hero": {
+    "badge": "Platforma Kirîna Bazirganî û Îstîxbarata Pêşkêşkaran",
+    "title": "Pêşkêşkarên Cîhanî Bibînin û Daxwazên Bihayê bi Rêkûpêk Rêve Bibin",
+    "subtitle": "IRONCREST GLOBAL alîkariya şîrketên bazirganî, mûteahîdan, kargehan û saziyan dike ku pêdiviyên kirînê rêk bixin, pêşniyaran bidin ber hev û erêkirinan kontrol bikin.",
+    "primaryCta": "Şîrketê Qeyd Bike",
+    "secondaryCta": "Daxwaza Pêşandanê"
+  },
+  "workflow": {
+    "title": "Pêvajoya Temam a Kirînê",
+    "step1Title": "1. Diyarkirina Taybetmendî û Mîqdaran",
+    "step1Desc": "Tomarkirina taybetmendiyên teknîkî, mîqdar û cihê radestkirinê bi şopandina çavkaniyan.",
+    "step2Title": "2. Dîtin û Verastkirina Pêşkêşkaran",
+    "step2Desc": "Parzûnkirina pêşkêşkaran li gorî welat, sektor û rewşa piştrastkirina bi belgeyan—ne tenê bi hebûna malperekê.",
+    "step3Title": "3. Berawirdkirina Pêşniyaran û Mesrefa Gihîştinê",
+    "step3Desc": "Nirxandina bihayên yekeyê, şertên dravdanê, dema radestkirinê û bacan bi erêkirina mirovan berî şandin an peymanê."
+  },
+  "industries": {
+    "title": "Ji bo Gelek Sektorên Bazirganî û Pîşesaziyê",
+    "subtitle": "Kelûpelên avahîsaziyê, makîneyên pîşesaziyê, pêdiviyên tenduristiyê, petrol û gaz, çandinî, xwarin û vexwarin, pakêtin, otomotîv, IT û kategoriyên ku ji hêla rêveberiyê ve tên zêdekirin."
+  },
+  "sampleNotice": {
+    "badge": "Pêşdîtina Nimûne ya Rêça Karê",
+    "quote": "Rêça karê nimûne: BOQ-yek bar bike, danasîn, taybetmendî, mîqdar û daxwazên din ên tiştan derxe, bi çavkaniyên giştî li dabînkeran bigere û pêşniyarên nivîskî bidomîne. Pêşnûmeyên RFQ-yê divê ji hêla tîma kirînê ve bên nirxandin û pejirandin.",
+    "author": "Nimûneya berhemê ya ji bo ravekirinê — ne şahidiya xerîdar e û ne jî pêşniyara dabînkerê piştrastkirî ye."
+  },
+  "footer": {
+    "rights": "Hemû maf parastî ne.",
+    "privacy": "Polîtîkaya Nehêniyê",
+    "terms": "Şert û Merc",
+    "contact": "Têkilî"
+  }
+}

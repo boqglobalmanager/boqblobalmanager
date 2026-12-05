@@ -1,0 +1,167 @@
+<!-- pages/communication/inbox.html -->
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Communication &amp; Approvals — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — Communication &amp; Approvals</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="./email-settings.html">Email Settings</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <p id="inbox-status" class="card" style="padding: 0.85rem 1.1rem; margin-bottom: 1.5rem;">
+          Ready. Drafts require explicit human approval before external dispatch.
+        </p>
+
+        <div class="grid-3">
+          <section class="card">
+            <h3>Draft Outbound Message</h3>
+            <form id="draft-form">
+              <p><input id="draft-to" type="email" placeholder="Supplier Email" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="draft-subject" type="text" placeholder="RFQ Subject" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><textarea id="draft-body" rows="4" placeholder="Message body..." required style="width: 100%; padding: 0.45rem;"></textarea></p>
+              <button class="btn btn-primary" type="submit">Submit Draft for Approval</button>
+            </form>
+          </section>
+
+          <section class="card">
+            <h3>Approval Queue</h3>
+            <ul id="approvals-list" style="padding-inline-start: 1.1rem;"></ul>
+          </section>
+
+          <section class="card">
+            <h3>Correspondence &amp; Inbound Reply</h3>
+            <ul id="messages-list" style="padding-inline-start: 1.1rem;"></ul>
+            <form id="inbound-form" style="margin-top: 0.75rem;">
+              <p><input id="in-from" type="email" placeholder="Inbound Supplier Address" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="in-subject" type="text" placeholder="Reply Subject" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="in-body" type="text" placeholder="Reply summary / quotation note" required style="width: 100%; padding: 0.45rem;" /></p>
+              <button class="btn btn-secondary" type="submit">Log Inbound Reply</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import {
+        getCommunicationOverview,
+        draftOutboundMessageForApproval,
+        decideApprovalRequest,
+        dispatchApprovedMessage,
+        recordInboundSupplierReply
+      } from "../../assets/js/modules/communication.js";
+      import { APP_CONFIG } from "../../assets/js/config.js";
+
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      const statusEl = document.getElementById("inbox-status");
+
+      async function loadInbox() {
+        const data = await getCommunicationOverview(orgId);
+        const approvalsEl = document.getElementById("approvals-list");
+        const messagesEl = document.getElementById("messages-list");
+        approvalsEl.innerHTML = "";
+        messagesEl.innerHTML = "";
+
+        (data.approvals || []).forEach((app) => {
+          const li = document.createElement("li");
+          li.style.marginBottom = "0.6rem";
+          li.textContent = `${app.action_type} — Status: ${app.status} `;
+
+          if (app.status === "pending") {
+            const approveBtn = document.createElement("button");
+            approveBtn.className = "btn btn-primary";
+            approveBtn.textContent = "Approve";
+            approveBtn.addEventListener("click", async () => {
+              await decideApprovalRequest(app.id, "approved", "Approved in inbox", orgId);
+              await loadInbox();
+            });
+            li.appendChild(approveBtn);
+          }
+
+          if (app.status === "approved" && app.target_entity_type === "email_message") {
+            const sendBtn = document.createElement("button");
+            sendBtn.className = "btn btn-secondary";
+            sendBtn.textContent = "Send";
+            sendBtn.addEventListener("click", async () => {
+              try {
+                const res = await dispatchApprovedMessage(app.target_entity_id, orgId);
+                statusEl.textContent = res.note;
+                await loadInbox();
+              } catch (err) {
+                statusEl.textContent = err.message;
+              }
+            });
+            li.appendChild(sendBtn);
+          }
+
+          approvalsEl.appendChild(li);
+        });
+
+        (data.messages || []).forEach((msg) => {
+          const li = document.createElement("li");
+          li.textContent = `[${msg.direction}] ${msg.subject} (${msg.sender_address} -> ${msg.recipient_address})`;
+          messagesEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("draft-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await draftOutboundMessageForApproval(
+            {
+              recipient_address: document.getElementById("draft-to").value.trim(),
+              subject: document.getElementById("draft-subject").value.trim(),
+              body_text: document.getElementById("draft-body").value.trim()
+            },
+            orgId
+          );
+          e.target.reset();
+          statusEl.textContent = "Draft queued for customer approval.";
+          await loadInbox();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      document.getElementById("inbound-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await recordInboundSupplierReply(
+            {
+              sender_address: document.getElementById("in-from").value.trim(),
+              subject: document.getElementById("in-subject").value.trim(),
+              body_text: document.getElementById("in-body").value.trim()
+            },
+            orgId
+          );
+          e.target.reset();
+          statusEl.textContent = "Inbound reply recorded.";
+          await loadInbox();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      loadInbox().catch((err) => {
+        statusEl.textContent = err.message;
+      });
+    </script>
+  </body>
+</html>

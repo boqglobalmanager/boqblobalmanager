@@ -1,0 +1,156 @@
+<!-- login.html -->
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign In — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="./assets/css/variables.css" />
+    <link rel="stylesheet" href="./assets/css/themes.css" />
+    <link rel="stylesheet" href="./assets/css/main.css" />
+    <link rel="stylesheet" href="./assets/css/rtl.css" />
+    <link rel="icon" type="image/png" href="./assets/images/Ironcrest%20Global%20Logistics%20Emblem.png" />
+    <style>
+      .login-page { min-height:100vh; overflow:hidden; background:radial-gradient(ellipse at 15% 18%,rgba(19,145,143,.16),transparent 32%),radial-gradient(ellipse at 88% 82%,rgba(226,166,53,.18),transparent 30%),var(--bg-page); }
+      .auth-home-button { position:fixed; z-index:5; inset-block-start:1rem; inset-inline-start:1rem; display:inline-flex; align-items:center; gap:.5rem; min-height:42px; padding:.55rem .9rem; border:1px solid rgba(197,141,36,.35); border-radius:10px; color:var(--text-primary); background:color-mix(in srgb,var(--bg-surface),transparent 8%); box-shadow:0 8px 22px rgba(11,31,58,.1); backdrop-filter:blur(12px); font-size:.86rem; font-weight:650; transition:transform .2s,border-color .2s,box-shadow .2s; }
+      .auth-home-button:hover { transform:translateY(-2px); border-color:#c58d24; box-shadow:0 11px 26px rgba(11,31,58,.16); }
+      .auth-home-button svg { width:17px; height:17px; color:#a87318; }
+      :root[data-theme="dark"] .auth-home-button { background:rgba(14,29,50,.92); }
+      .login-main { display:grid; place-items:center; min-height:100vh; padding-block:2rem; }
+      .login-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(360px,.82fr); gap:clamp(1.5rem,5vw,4rem); align-items:center; max-width:1080px; }
+      .login-intro { position:relative; isolation:isolate; overflow:hidden; min-height:510px; padding:clamp(2rem,5vw,3.5rem); display:flex; flex-direction:column; justify-content:space-between; color:#f8fafc; border:1px solid rgba(255,255,255,.16); border-radius:24px; background:linear-gradient(140deg,#071426,#10385a 60%,#126e70); box-shadow:0 28px 75px rgba(11,31,58,.22); }
+      .login-intro::before { content:""; position:absolute; z-index:-1; width:470px; height:470px; right:-190px; top:-185px; border-radius:50%; background:radial-gradient(circle,rgba(250,194,83,.52),rgba(28,191,175,.19) 39%,transparent 70%); filter:blur(8px); animation:login-orb 11s ease-in-out infinite alternate; }
+      .login-intro::after { content:""; position:absolute; z-index:-1; inset:0; opacity:.12; background-image:linear-gradient(rgba(255,255,255,.18) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.18) 1px,transparent 1px); background-size:42px 42px; mask-image:linear-gradient(135deg,#000,transparent 78%); }
+      .login-brand { display:flex; align-items:center; gap:.85rem; }
+      .login-brand img { width:48px; height:48px; object-fit:contain; border-radius:12px; box-shadow:0 7px 20px rgba(0,0,0,.18); }
+      .login-brand strong { display:block; letter-spacing:.08em; font-size:.96rem; }
+      .login-brand small { color:#bdcddd; letter-spacing:.03em; }
+      .login-message { max-width:15ch; margin:3rem 0 1rem; font-size:clamp(2rem,4vw,3.2rem); line-height:1.1; letter-spacing:-.04em; }
+      .login-message span { color:#f4c35e; }
+      .login-kicker { margin:0; color:#f7cd77; font-size:.72rem; letter-spacing:.17em; text-transform:uppercase; }
+      .login-intro-copy { max-width:48ch; margin:0; color:#d1deeb; }
+      .login-benefits { display:grid; gap:.7rem; margin-top:2rem; }
+      .login-benefits div { display:flex; align-items:center; gap:.65rem; color:#e7eef6; font-size:.88rem; }
+      .login-benefits span { display:grid; place-items:center; width:1.55rem; height:1.55rem; border-radius:50%; color:#ffdc91; background:rgba(238,183,69,.15); }
+      .login-intro-note { margin-top:2rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,.17); color:#afc1d2; font-size:.76rem; }
+      .login-card { padding:clamp(1.5rem,4vw,2.5rem); border:1px solid color-mix(in srgb,var(--border-color),#d9aa46 24%); border-radius:20px; background:var(--bg-surface); box-shadow:0 22px 65px rgba(11,31,58,.12); }
+      .login-card h1 { margin:0 0 .35rem; color:var(--text-primary); font-size:clamp(1.65rem,3vw,2.1rem); letter-spacing:-.035em; }
+      .login-card-subtitle { margin:0 0 1.5rem; color:var(--text-secondary); }
+      .login-field { display:block; margin:1rem 0; color:var(--text-primary); font-size:.9rem; font-weight:650; }
+      .login-field input { display:block; width:100%; min-height:46px; margin-top:.4rem; padding:.7rem .8rem; border:1px solid var(--border-color); border-radius:9px; background:var(--bg-page); color:var(--text-primary); font:inherit; transition:border-color .2s,box-shadow .2s; }
+      .login-field input:focus { outline:none; border-color:#c58d24; box-shadow:0 0 0 3px rgba(224,169,60,.18); }
+      .login-password-row { display:flex; align-items:end; gap:.5rem; }
+      .login-password-row .login-field { flex:1; min-width:0; }
+      .login-password-row .btn { min-height:46px; margin-bottom:1rem; }
+      .login-actions { display:grid; gap:.7rem; margin-top:1.35rem; }
+      .login-actions .btn { min-height:46px; width:100%; }
+      .login-submit { color:#182438; border:1px solid #e2ae43; background:linear-gradient(110deg,#f8d77e,#e8b342,#f6d17a); background-size:220% 100%; box-shadow:0 7px 18px rgba(199,144,36,.2); animation:login-gold 8s ease-in-out infinite; }
+      .login-submit:hover { transform:translateY(-1px); box-shadow:0 10px 24px rgba(199,144,36,.3); }
+      .login-google { background:var(--bg-surface); }
+      .login-divider { display:flex; align-items:center; gap:.7rem; color:var(--text-secondary); font-size:.78rem; }
+      .login-divider::before,.login-divider::after { content:""; height:1px; flex:1; background:var(--border-color); }
+      .login-links { display:flex; justify-content:space-between; gap:.7rem; flex-wrap:wrap; margin-top:1.2rem; font-size:.86rem; }
+      .login-links a { color:var(--color-accent-teal); font-weight:600; }
+      .login-status { min-height:1.4rem; color:var(--color-accent-gold); font-size:.88rem; overflow-wrap:anywhere; }
+      :root[data-theme="dark"] .login-intro { box-shadow:0 24px 65px rgba(0,0,0,.38); }
+      @keyframes login-orb { from { transform:translate(-3%,0) scale(.92); } to { transform:translate(5%,8%) scale(1.08); } }
+      @keyframes login-gold { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
+      @media (max-width:820px) { .login-layout { grid-template-columns:1fr; max-width:540px; } .login-intro { min-height:0; padding:1.6rem; } .login-message { margin:2rem 0 .7rem; max-width:20ch; font-size:2.1rem; } .login-benefits { grid-template-columns:1fr 1fr; margin-top:1.2rem; } .login-intro-note { margin-top:1.2rem; } }
+      @media (max-width:480px) { .login-main { padding:1rem 0; } .login-layout { gap:1rem; } .login-intro { padding:1.25rem; border-radius:18px; } .login-card { padding:1.25rem; border-radius:16px; } .login-benefits { grid-template-columns:1fr; } .login-message { font-size:1.8rem; } }
+      @media (prefers-reduced-motion:reduce) { .login-intro::before,.login-submit { animation:none !important; } .login-field input,.login-submit { transition:none !important; } }
+    </style>
+  </head>
+  <body class="login-page">
+    <a class="auth-home-button" href="./index.html" aria-label="Go to home page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1V10Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg><span>Home</span></a>
+    <main class="login-main">
+      <div class="container login-layout">
+        <section class="login-intro" aria-label="IRONCREST GLOBAL procurement platform">
+          <div class="login-brand">
+            <img src="./assets/images/Ironcrest%20Global%20Logistics%20Emblem.png" alt="" />
+            <div><strong>IRONCREST GLOBAL</strong><small>Intelligent Global Procurement</small></div>
+          </div>
+          <div>
+            <p class="login-kicker">PROCUREMENT WORKSPACE</p>
+            <h2 class="login-message">Make every purchase decision <span>clearer.</span></h2>
+            <p class="login-intro-copy">Organize BOQs, research suppliers, compare quotations, and keep approvals in your team's hands.</p>
+            <div class="login-benefits">
+              <div><span>✓</span> Structured BOQ requirements</div>
+              <div><span>✓</span> Evidence-led supplier research</div>
+              <div><span>✓</span> Human approval checkpoints</div>
+            </div>
+          </div>
+          <div class="login-intro-note">Secure access to your procurement workspace</div>
+        </section>
+
+        <section class="login-card">
+          <h1>Welcome back</h1>
+          <p class="login-card-subtitle">Sign in to continue to your procurement workspace.</p>
+          <form id="login-form">
+            <label class="login-field">Business email
+              <input id="login-email" type="email" autocomplete="username" required />
+            </label>
+            <div class="login-password-row">
+              <label class="login-field">Password
+                <input id="login-password" type="password" autocomplete="current-password" required />
+              </label>
+              <button id="login-password-toggle" type="button" class="btn btn-secondary" aria-controls="login-password" aria-pressed="false">Show</button>
+            </div>
+            <div class="login-actions">
+              <button class="btn btn-primary login-submit" type="submit">Sign In</button>
+              <div class="login-divider">or</div>
+              <button id="google-login-btn" class="btn btn-secondary login-google" type="button">Continue with Google</button>
+            </div>
+          </form>
+          <p id="login-status" class="login-status" role="status" aria-live="polite"></p>
+          <div class="login-links">
+            <a href="./forgot-password.html">Forgot password?</a> · <a href="./register.html">Register company</a>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script type="module">
+      import { signInWithEmail, signInWithGoogle, getCurrentSession } from "./assets/js/auth.js";
+
+      getCurrentSession()
+        .then((session) => {
+          if (session) window.location.replace("./index.html");
+        })
+        .catch(() => {});
+
+      const form = document.getElementById("login-form");
+      const statusEl = document.getElementById("login-status");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        statusEl.textContent = "Signing in...";
+        try {
+          await signInWithEmail(
+            document.getElementById("login-email").value.trim(),
+            document.getElementById("login-password").value
+          );
+          window.location.href = "./index.html";
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      document.getElementById("google-login-btn").addEventListener("click", async () => {
+        try {
+          await signInWithGoogle(`${window.location.origin}/index.html`);
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      const loginPassword = document.getElementById("login-password");
+      const loginPasswordToggle = document.getElementById("login-password-toggle");
+
+      loginPasswordToggle.addEventListener("click", () => {
+        const showing = loginPassword.type === "text";
+        loginPassword.type = showing ? "password" : "text";
+        loginPasswordToggle.textContent = showing ? "Show" : "Hide";
+        loginPasswordToggle.setAttribute("aria-pressed", String(!showing));
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,102 @@
+<!-- pages/procurement/ai-assistant.html -->
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Procurement Assistant — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — AI Procurement Assistant</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="../quotations/comparison.html">Quotations &amp; Landed Cost</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h1 style="margin-top: 0;">Requirement &amp; Specification Assistant</h1>
+          <p style="color: var(--text-secondary);">
+            Clarifies specifications, flags missing data, and prepares RFQ drafts for human approval.
+            Never invents suppliers, quotations, or verification statuses.
+          </p>
+          <form id="ai-assistant-form">
+            <p>
+              <label>Procurement Request<br />
+                <textarea
+                  id="ai-prompt"
+                  rows="3"
+                  required
+                  style="width: 100%; padding: 0.5rem;"
+                >I need 500 tons of ASTM A615 Grade 60 reinforcing steel bars, delivered to Baghdad, Iraq.</textarea>
+              </label>
+            </p>
+            <p style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <input id="ai-dest-city" type="text" value="Baghdad" placeholder="Destination City" style="padding: 0.45rem;" />
+              <input id="ai-dest-country" type="text" value="Iraq" placeholder="Destination Country" style="padding: 0.45rem;" />
+              <button class="btn btn-primary" type="submit">Analyze Request</button>
+            </p>
+          </form>
+        </div>
+
+        <div id="ai-results" class="grid-3"></div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { analyzeProcurementRequest } from "../../assets/js/services/ai-service.js";
+      import { APP_CONFIG } from "../../assets/js/config.js";
+
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      const resultsEl = document.getElementById("ai-results");
+
+      document.getElementById("ai-assistant-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        resultsEl.innerHTML = "<p>Analyzing request...</p>";
+        try {
+          const data = await analyzeProcurementRequest(
+            {
+              prompt: document.getElementById("ai-prompt").value.trim(),
+              destination_city: document.getElementById("ai-dest-city").value.trim(),
+              destination_country: document.getElementById("ai-dest-country").value.trim()
+            },
+            orgId
+          );
+
+          resultsEl.innerHTML = `
+            <article class="card">
+              <h3>Category &amp; Clarification Questions</h3>
+              <p><strong>Category:</strong> ${data.identifiedCategory}</p>
+              <ul>${data.clarificationQuestions.map((q) => `<li>${q}</li>`).join("")}</ul>
+            </article>
+            <article class="card">
+              <h3>AI Suggestions (Unverified)</h3>
+              <p>${data.aiSummary}</p>
+              <ul>${data.suggestedSupplierRegions.map((r) => `<li><strong>${r.region}:</strong> ${r.rationale}</li>`).join("")}</ul>
+            </article>
+            <article class="card">
+              <h3>RFQ Draft &amp; Audit Trail</h3>
+              <p><strong>Title:</strong> ${data.rfqDraftSummary.title}</p>
+              <p><strong>Destination:</strong> ${data.rfqDraftSummary.destination}</p>
+              <p><strong>Approval Required:</strong> ${data.rfqDraftSummary.approvalRequiredBeforeSend ? "Yes (Human gate active)" : "No"}</p>
+              <p><strong>Audit Run ID:</strong> ${data.audit?.runId || "Recorded"}</p>
+            </article>
+          `;
+        } catch (err) {
+          resultsEl.innerHTML = `<article class="card"><p>${err.message}</p></article>`;
+        }
+      });
+    </script>
+  </body>
+</html>

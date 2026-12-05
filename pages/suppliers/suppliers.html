@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suppliers &amp; Verification — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html">
+          <div class="brand-title">IRONCREST GLOBAL — Supplier Directory &amp; Verification</div>
+        </a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="../rfq/rfq-list.html">RFQs</a>
+          <a class="btn btn-secondary" href="../procurement/ai-assistant.html">AI Assistant</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section">
+      <div class="container">
+        <p id="supplier-status" class="card" style="padding: 0.85rem 1.1rem; margin-bottom: 1.5rem;">
+          Loading organization suppliers...
+        </p>
+
+        <div class="grid-3">
+          <section class="card">
+            <h3>Register Supplier Record</h3>
+            <p style="font-size: 0.88rem; color: var(--text-secondary);">
+              New suppliers start as <strong>unverified</strong>. Website presence alone never counts as verification.
+            </p>
+            <form id="supplier-create-form">
+              <p><input id="sup-name" type="text" placeholder="Legal / Commercial Name" required style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="sup-country" type="text" placeholder="Country (e.g., Turkey, UAE, Germany)" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="sup-city" type="text" placeholder="City" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="sup-industry" type="text" placeholder="Industry / Category" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="sup-website" type="url" placeholder="Website URL (https://...)" style="width: 100%; padding: 0.45rem;" /></p>
+              <p><input id="sup-email" type="email" placeholder="Public Sales / RFQ Email" style="width: 100%; padding: 0.45rem;" /></p>
+              <button class="btn btn-primary" type="submit">Add Supplier</button>
+            </form>
+          </section>
+
+          <section class="card" style="grid-column: span 2;">
+            <h3>Filter &amp; Audit Supplier Evidence</h3>
+            <form id="supplier-filter-form" style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+              <input id="flt-country" type="text" placeholder="Filter by Country" style="padding: 0.45rem;" />
+              <input id="flt-industry" type="text" placeholder="Filter by Industry" style="padding: 0.45rem;" />
+              <select id="flt-status" style="padding: 0.45rem;">
+                <option value="">All Verification Statuses</option>
+                <option value="unverified">Unverified</option>
+                <option value="research_completed">Research Completed</option>
+                <option value="partially_verified">Partially Verified</option>
+                <option value="verified">Verified</option>
+              </select>
+              <button class="btn btn-secondary" type="submit">Apply Filters</button>
+            </form>
+
+            <ul id="suppliers-list" style="padding-inline-start: 1.1rem;"></ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <script type="module">
+      import { APP_CONFIG } from "../../assets/js/config.js";
+      import { listSuppliers, createSupplier, verifySupplier } from "../../assets/js/modules/suppliers.js";
+
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      const statusEl = document.getElementById("supplier-status");
+      const listEl = document.getElementById("suppliers-list");
+
+      async function renderSuppliers(filters = {}) {
+        const data = await listSuppliers(filters, orgId);
+        const rows = data.suppliers || [];
+        statusEl.textContent = `Loaded ${rows.length} supplier record(s) for active organization.`;
+        listEl.innerHTML = "";
+
+        rows.forEach((s) => {
+          const li = document.createElement("li");
+          li.style.marginBottom = "0.75rem";
+          li.innerHTML = `
+            <strong>${s.name}</strong> — ${[s.city, s.country].filter(Boolean).join(", ") || "Location unspecified"}
+            | Industry: ${s.industry || "General"}
+            | Status: <code>${s.verification_status}</code>
+            | Last Checked: ${s.last_checked_at ? new Date(s.last_checked_at).toLocaleDateString() : "Never"}
+            ${s.website ? ` | <a href="${s.website}" target="_blank" rel="noopener noreferrer">Source URL</a>` : ""}
+          `;
+
+          if (s.verification_status !== "verified") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-secondary";
+            btn.style.marginInlineStart = "0.5rem";
+            btn.textContent = "Record Verification";
+            btn.addEventListener("click", async () => {
+              try {
+                await verifySupplier(
+                  s.id,
+                  {
+                    verification_status: "verified",
+                    source_url: s.website || "https://manual-registry-check.invalid",
+                    evidence_summary: "Commercial registration and contact verified by authorized team member."
+                  },
+                  orgId
+                );
+                await renderSuppliers();
+              } catch (err) {
+                statusEl.textContent = err.message;
+              }
+            });
+            li.appendChild(btn);
+          }
+
+          listEl.appendChild(li);
+        });
+      }
+
+      document.getElementById("supplier-create-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        try {
+          await createSupplier(
+            {
+              name: document.getElementById("sup-name").value.trim(),
+              country: document.getElementById("sup-country").value.trim(),
+              city: document.getElementById("sup-city").value.trim(),
+              industry: document.getElementById("sup-industry").value.trim(),
+              website: document.getElementById("sup-website").value.trim(),
+              contact_email: document.getElementById("sup-email").value.trim()
+            },
+            orgId
+          );
+          e.target.reset();
+          await renderSuppliers();
+        } catch (err) {
+          statusEl.textContent = err.message;
+        }
+      });
+
+      document.getElementById("supplier-filter-form").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await renderSuppliers({
+          country: document.getElementById("flt-country").value.trim(),
+          industry: document.getElementById("flt-industry").value.trim(),
+          verification_status: document.getElementById("flt-status").value
+        });
+      });
+
+      renderSuppliers().catch((err) => {
+        statusEl.textContent = err.message;
+      });
+    </script>
+  </body>
+</html>

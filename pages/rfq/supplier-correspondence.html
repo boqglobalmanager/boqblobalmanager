@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prepare Supplier Correspondence — IRONCREST GLOBAL</title>
+    <link rel="stylesheet" href="../../assets/css/variables.css" />
+    <link rel="stylesheet" href="../../assets/css/themes.css" />
+    <link rel="stylesheet" href="../../assets/css/main.css" />
+    <link rel="stylesheet" href="../../assets/css/rtl.css" />
+    <style>
+      .field-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0.8rem; }
+      .field-grid label { display:block; font-weight:600; }
+      .field-grid input, .field-grid textarea, .draft-field { box-sizing:border-box; width:100%; margin-top:0.3rem; padding:0.55rem; }
+      .draft-field { min-height:18rem; font:inherit; line-height:1.5; }
+      .letter-sheet { max-width:850px; margin:1rem auto; padding:2rem; background:#fff; color:#17202a; border:1px solid #d6dbe1; }
+      .letter-sheet pre { white-space:pre-wrap; font:inherit; line-height:1.6; }
+      .letter-sheet table { width:100%; border-collapse:collapse; margin:1rem 0; }
+      .letter-sheet th, .letter-sheet td { border:1px solid #cbd2d9; padding:0.45rem; text-align:left; }
+      @media (max-width:720px) { .field-grid { grid-template-columns:1fr; } }
+      @media print {
+        body * { visibility:hidden !important; }
+        #letter-print, #letter-print * { visibility:visible !important; }
+        #letter-print { position:absolute; inset:0; width:auto; max-width:none; margin:0; padding:0; border:0; box-shadow:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-header no-print">
+      <div class="container header-inner">
+        <a class="brand-link" href="../../dashboard.html"><div class="brand-title">IRONCREST GLOBAL — Supplier Correspondence</div></a>
+        <div class="toolbar-controls">
+          <a class="btn btn-secondary" href="./rfq-list.html">RFQs</a>
+          <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="section no-print">
+      <div class="container">
+        <h1>Prepare Supplier Email &amp; Letter</h1>
+        <p id="package-status" class="card" style="padding:0.9rem 1.1rem; margin-bottom:1rem;">Loading BOQ details…</p>
+        <p>Review the extracted BOQ and edit the drafts before saving. Saving creates an RFQ record and an email draft for approval; it does not send anything to the supplier.</p>
+
+        <section class="card" style="margin-bottom:1rem;">
+          <h2>Supplier and quotation details</h2>
+          <label>Correspondence voice
+            <select id="sender-mode" style="display:block;width:100%;padding:0.55rem;margin-top:0.3rem;">
+              <option value="registered_user">Write directly in my registered name</option>
+              <option value="ironcrest_on_behalf">IRONCREST GLOBAL writes on my behalf</option>
+            </select>
+          </label>
+          <p id="sender-mode-description" style="color:var(--text-secondary);margin-top:0.4rem;"></p>
+          <div class="field-grid">
+            <label>Supplier company
+              <input id="supplier-name" type="text" placeholder="Supplier company name" />
+            </label>
+            <label>Supplier contact email
+              <input id="supplier-email" type="email" required placeholder="sales@supplier.example" />
+            </label>
+            <label>Supplier address
+              <input id="supplier-address" type="text" placeholder="City, country" />
+            </label>
+            <label>RFQ reference
+              <input id="rfq-number" type="text" required />
+            </label>
+            <label>RFQ title
+              <input id="rfq-title" type="text" required />
+            </label>
+            <label>Quote deadline
+              <input id="quote-deadline" type="date" />
+            </label>
+            <label>Delivery destination
+              <input id="delivery-destination" type="text" required placeholder="City, country / project site" />
+            </label>
+            <label>Incoterms
+              <input id="incoterms" type="text" placeholder="e.g. CIF Umm Qasr, Incoterms 2020" />
+            </label>
+            <label>Payment terms
+              <input id="payment-terms" type="text" placeholder="e.g. Letter of credit at sight" />
+            </label>
+            <label>Quotation currency
+              <input id="currency" type="text" value="USD" maxlength="6" />
+            </label>
+            <label>Buyer / organization
+              <input id="buyer-name" type="text" placeholder="Your organization" />
+            </label>
+            <label>Buyer email
+              <input id="buyer-email" type="email" placeholder="procurement@example.com" />
+            </label>
+          </div>
+        </section>
+
+        <section class="card" style="margin-bottom:1rem;">
+          <h2>BOQ items included</h2>
+          <div id="package-items" style="overflow:auto;"></div>
+        </section>
+
+        <div class="grid-3" style="grid-template-columns:repeat(2,minmax(0,1fr));">
+          <section class="card">
+            <h2>Email draft</h2>
+            <label>Subject
+              <input id="email-subject" type="text" style="width:100%;padding:0.55rem;margin-top:0.3rem;" />
+            </label>
+            <label style="display:block;margin-top:0.8rem;">Message
+              <textarea id="email-body" class="draft-field"></textarea>
+            </label>
+          </section>
+          <section class="card">
+            <h2>Formal letter text</h2>
+            <label>Letter body (editable)
+              <textarea id="letter-body" class="draft-field"></textarea>
+            </label>
+          </section>
+        </div>
+
+        <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin:1rem 0;">
+          <button id="refresh-drafts" class="btn btn-secondary" type="button">Refresh Generated Text</button>
+          <button id="save-rfq-draft" class="btn btn-primary" type="button">Save RFQ + Email Draft for Approval</button>
+          <button id="send-email-letter" class="btn btn-primary" type="button">Send Email + Letter</button>
+          <button id="print-letter" class="btn btn-secondary" type="button">Print / Save Letter as PDF</button>
+        </div>
+        <p style="font-size:0.88rem;color:var(--text-secondary);">This opens your email app with the supplier address, email, and formal letter text filled in. Review it and press Send in your email app.</p>
+        <p id="save-status" role="status"></p>
+      </div>
+    </main>
+
+    <article id="letter-print" class="letter-sheet">
+      <header style="display:flex;justify-content:space-between;gap:1rem;border-bottom:2px solid #263b52;padding-bottom:0.8rem;">
+        <div><strong id="preview-buyer-name">IRONCREST GLOBAL</strong><div id="preview-representation"></div><div id="preview-buyer-email"></div></div>
+        <div style="text-align:right;"><strong>REQUEST FOR QUOTATION</strong><div>Reference: <span id="preview-rfq-number"></span></div><div>Date: <span id="preview-date"></span></div></div>
+      </header>
+      <p style="margin-top:1.2rem;">To: <strong id="preview-supplier-name">Supplier</strong><br /><span id="preview-supplier-address"></span><br /><span id="preview-supplier-email"></span></p>
+      <h2 id="preview-rfq-title"></h2>
+      <pre id="preview-letter-body"></pre>
+      <div id="preview-items"></div>
+      <p><strong>Delivery destination:</strong> <span id="preview-destination"></span><br />
+        <strong>Incoterms:</strong> <span id="preview-incoterms"></span><br />
+        <strong>Payment terms:</strong> <span id="preview-payment"></span><br />
+        <strong>Quote deadline:</strong> <span id="preview-deadline"></span><br />
+        <strong>Quotation currency:</strong> <span id="preview-currency"></span></p>
+      <p>Prepared by <strong id="preview-signature-name"></strong><br /><span id="preview-signature-email"></span></p>
+    </article>
+
+    <script type="module">
+      import { APP_CONFIG } from "../../assets/js/config.js";
+      import { getCurrentSession } from "../../assets/js/auth.js";
+      import { apiRequest } from "../../assets/js/services/api.js";
+      import { listBoqItems } from "../../assets/js/modules/boq.js";
+      import { createRfq } from "../../assets/js/modules/rfq.js";
+      import { draftOutboundMessageForApproval } from "../../assets/js/modules/communication.js";
+
+      const packageStatus = document.getElementById("package-status");
+      const saveStatus = document.getElementById("save-status");
+      const orgId = window.localStorage.getItem(APP_CONFIG.storageKeys.activeOrgId);
+      let packageData;
+      let rfqId = null;
+      let registeredUserName = "";
+      let registeredUserEmail = "";
+      let buyerOrganizationName = "";
+      const platformName = "IRONCREST GLOBAL";
+
+      function value(id) { return document.getElementById(id).value.trim(); }
+      function setValue(id, next) { document.getElementById(id).value = next || ""; }
+
+      function readPackage() {
+        try { return JSON.parse(window.sessionStorage.getItem("icg_supplier_correspondence_boq") || "null"); }
+        catch (_) { return null; }
+      }
+
+      function renderItems() {
+        const target = document.getElementById("package-items");
+        target.innerHTML = "";
+        const table = document.createElement("table");
+        table.style.cssText = "width:100%;border-collapse:collapse;";
+        const header = document.createElement("thead");
+        header.innerHTML = "<tr><th style='text-align:left;padding:.5rem;border-bottom:1px solid var(--border-color)'>Item</th><th style='text-align:left;padding:.5rem;border-bottom:1px solid var(--border-color)'>Description / specification</th><th style='text-align:left;padding:.5rem;border-bottom:1px solid var(--border-color)'>Quantity</th></tr>";
+        table.appendChild(header);
+        const body = document.createElement("tbody");
+        packageData.items.forEach((item) => {
+          const row = document.createElement("tr");
+          for (const text of [item.item_number || "—", [item.description, item.technical_specification, item.notes].filter(Boolean).join(" — "), `${item.quantity} ${item.unit}`]) {
+            const cell = document.createElement("td");
+            cell.textContent = text;
+            cell.style.cssText = "padding:.5rem;border-bottom:1px solid var(--border-color);";
+            row.appendChild(cell);
+          }
+          body.appendChild(row);
+        });
+        table.appendChild(body);
+        target.appendChild(table);
+      }
+
+      function itemLines() {
+        return packageData.items.map((item) =>
+          `${item.item_number || "-"}. ${item.description}${item.technical_specification ? ` — ${item.technical_specification}` : ""}${item.notes ? ` — Additional details: ${item.notes}` : ""} | ${item.quantity} ${item.unit}`
+        ).join("\n");
+      }
+
+      function selectedSender() {
+        const onBehalf = value("sender-mode") === "ironcrest_on_behalf";
+        const userName = registeredUserName || value("buyer-name") || "Registered user";
+        const userEmail = registeredUserEmail || value("buyer-email");
+        return {
+          onBehalf,
+          channel: onBehalf ? "ironcrest_email" : "customer_email",
+          senderName: onBehalf ? platformName : userName,
+          senderEmail: onBehalf ? "" : userEmail,
+          representation: onBehalf
+            ? `Writing on behalf of ${userName}${buyerOrganizationName ? ` for ${buyerOrganizationName}` : ""}`
+            : `Sent in the registered name of ${userName}`,
+          signature: onBehalf
+            ? `${platformName}\nWriting on behalf of ${userName}${buyerOrganizationName ? `\n${buyerOrganizationName}` : ""}`
+            : `${userName}${userEmail ? `\n${userEmail}` : ""}${buyerOrganizationName ? `\n${buyerOrganizationName}` : ""}`
+        };
+      }
+
+      function generateDrafts() {
+        const supplier = value("supplier-name") || "Supplier";
+        const sender = selectedSender();
+        const ref = value("rfq-number");
+        const title = value("rfq-title") || `Request for Quotation — ${packageData.items[0]?.description || "BOQ Items"}`;
+        const deadline = value("quote-deadline") || "Please advise your earliest quotation date";
+        const items = itemLines();
+        setValue("rfq-title", title);
+        setValue("email-subject", `${ref} — Request for Quotation: ${title}`);
+        setValue("email-body", `Dear ${supplier} Sales Team,\n\nPlease provide your formal quotation for the items below under RFQ ${ref}.\n\n${items}\n\nDelivery destination: ${value("delivery-destination") || "To be confirmed"}\nIncoterms: ${value("incoterms") || "Please state your offered Incoterm"}\nPayment terms: ${value("payment-terms") || "Please state your proposed payment terms"}\nQuotation currency: ${value("currency") || "USD"}\nQuote deadline: ${deadline}\n\nPlease include unit and total prices, country of origin, manufacturer, technical compliance, lead time, quotation validity, packing details, and any deviations from the requested specifications. Please attach relevant product datasheets and certificates.\n\nRegards,\n${sender.signature}`);
+        setValue("letter-body", `Dear ${supplier} Sales Team,\n\n${sender.onBehalf ? `${platformName} is writing on behalf of ${registeredUserName || value("buyer-name") || "the registered user"}${buyerOrganizationName ? ` of ${buyerOrganizationName}` : ""} to invite your company` : `${registeredUserName || value("buyer-name") || "The buyer"} invites your company`} to submit a formal quotation for the bill of quantities listed in this request. Please review the descriptions, specifications, quantities, and delivery requirements carefully.\n\nPlease provide your unit and total prices, country of origin, manufacturer, technical compliance, delivery lead time, quotation validity, packing details, and any deviations or exclusions. Include relevant product data sheets and certificates with your offer.\n\nPlease submit your quotation by ${deadline}. If you need clarification, identify the affected BOQ item number and describe the information required.\n\nWe appreciate your participation and look forward to reviewing your offer.\n\nSincerely,\n${sender.signature}`);
+        renderPreview();
+      }
+
+      function appendPreviewItems() {
+        const target = document.getElementById("preview-items");
+        target.innerHTML = "";
+        const table = document.createElement("table");
+        const header = document.createElement("thead");
+        header.innerHTML = "<tr><th>Item</th><th>Description / specification</th><th>Quantity</th></tr>";
+        table.appendChild(header);
+        const body = document.createElement("tbody");
+        packageData.items.forEach((item) => {
+          const row = document.createElement("tr");
+          [item.item_number || "—", [item.description, item.technical_specification, item.notes].filter(Boolean).join(" — "), `${item.quantity} ${item.unit}`].forEach((text) => {
+            const cell = document.createElement("td");
+            cell.textContent = text;
+            row.appendChild(cell);
+          });
+          body.appendChild(row);
+        });
+        table.appendChild(body);
+        target.appendChild(table);
+      }
+
+      function renderPreview() {
+        const setText = (id, text) => { document.getElementById(id).textContent = text || "—"; };
+        const sender = selectedSender();
+        setText("preview-buyer-name", sender.senderName);
+        setText("preview-representation", sender.representation);
+        setText("preview-buyer-email", sender.senderEmail || value("buyer-email"));
+        setText("preview-rfq-number", value("rfq-number"));
+        setText("preview-date", new Date().toLocaleDateString());
+        setText("preview-supplier-name", value("supplier-name") || "Supplier");
+        setText("preview-supplier-address", value("supplier-address"));
+        setText("preview-supplier-email", value("supplier-email"));
+        setText("preview-rfq-title", value("rfq-title"));
+        setText("preview-destination", value("delivery-destination"));
+        setText("preview-incoterms", value("incoterms"));
+        setText("preview-payment", value("payment-terms"));
+        setText("preview-deadline", value("quote-deadline"));
+        setText("preview-currency", value("currency"));
+        setText("preview-signature-name", sender.senderName);
+        setText("preview-signature-email", sender.senderEmail || value("buyer-email"));
+        document.getElementById("preview-letter-body").textContent = value("letter-body");
+        appendPreviewItems();
+      }
+
+      function datePlusDays(days) {
+        const date = new Date();
+        date.setDate(date.getDate() + days);
+        return date.toISOString().slice(0, 10);
+      }
+
+      async function initialize() {
+        packageData = readPackage();
+        if (!packageData?.items?.length && orgId) {
+          try {
+            const result = await listBoqItems(null, orgId);
+            if (result.items?.length) packageData = { items: result.items, project: null };
+          } catch (_) {}
+        }
+        if (!packageData?.items?.length) {
+          try {
+            const localItems = JSON.parse(window.localStorage.getItem("icg_local_boq_items") || "[]");
+            if (Array.isArray(localItems) && localItems.length) packageData = { items: localItems, project: null };
+          } catch (_) {}
+        }
+        if (!packageData?.items?.length) {
+          packageStatus.textContent = "No BOQ items are available yet. Return to the dashboard to upload a BOQ or add items, then come back here to prepare supplier correspondence.";
+          document.getElementById("save-rfq-draft").disabled = true;
+          document.getElementById("refresh-drafts").disabled = true;
+          document.getElementById("print-letter").disabled = true;
+          return;
+        }
+        const projectDestination = [packageData.project?.destination_city, packageData.project?.destination_country].filter(Boolean).join(", ");
+        packageStatus.textContent = `Loaded ${packageData.items.length} BOQ item(s)${projectDestination ? ` for delivery to ${projectDestination}` : ""}. Enter the supplier contact and delivery destination, then review both drafts.`;
+        renderItems();
+
+        try {
+          const session = await getCurrentSession();
+          registeredUserEmail = session?.user?.email || "";
+          registeredUserName = session?.user?.user_metadata?.full_name
+            || registeredUserEmail.split("@")[0]
+            || "";
+        } catch (_) {}
+        const savedSenderMode = window.sessionStorage.getItem("icg_supplier_sender_mode");
+        if (["registered_user", "ironcrest_on_behalf"].includes(savedSenderMode)) {
+          setValue("sender-mode", savedSenderMode);
+        }
+
+        const now = new Date();
+        const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
+        setValue("rfq-number", `ICG-RFQ-${stamp}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`);
+        setValue("rfq-title", `Request for Quotation — ${packageData.items[0].description}`);
+        setValue("quote-deadline", datePlusDays(14));
+        if (projectDestination) setValue("delivery-destination", projectDestination);
+        try {
+          const result = await apiRequest("/api/v1/organizations/current", { orgId });
+          const org = result.organization || {};
+          buyerOrganizationName = org.name || "";
+          setValue("buyer-name", org.name);
+          setValue("buyer-email", org.business_email);
+          if (projectDestination) setValue("delivery-destination", projectDestination);
+          setValue("currency", org.preferred_currency || "USD");
+        } catch (_) {
+          setValue("buyer-name", "IRONCREST GLOBAL");
+        }
+        document.getElementById("sender-mode-description").textContent = selectedSender().representation;
+        generateDrafts();
+      }
+
+      document.getElementById("refresh-drafts").addEventListener("click", generateDrafts);
+      document.getElementById("sender-mode").addEventListener("change", () => {
+        window.sessionStorage.setItem("icg_supplier_sender_mode", value("sender-mode"));
+        document.getElementById("sender-mode-description").textContent = selectedSender().representation;
+        generateDrafts();
+      });
+      document.getElementById("print-letter").addEventListener("click", () => {
+        renderPreview();
+        window.print();
+      });
+      document.getElementById("send-email-letter").addEventListener("click", () => {
+        const supplierEmail = value("supplier-email");
+        if (!document.getElementById("supplier-email").checkValidity() || !supplierEmail) {
+          saveStatus.textContent = "Enter a valid supplier email address before preparing the email.";
+          document.getElementById("supplier-email").focus();
+          return;
+        }
+        if (!value("email-subject") || !value("email-body") || !value("letter-body")) {
+          saveStatus.textContent = "Add an email subject, email message, and formal letter before continuing.";
+          return;
+        }
+
+        const formalLetter = [
+          value("letter-body"),
+          `RFQ reference: ${value("rfq-number")}`,
+          `RFQ title: ${value("rfq-title")}`,
+          "Bill of quantities:",
+          itemLines(),
+          `Delivery destination: ${value("delivery-destination")}`,
+          `Incoterms: ${value("incoterms") || "Please state your offered Incoterm"}`,
+          `Payment terms: ${value("payment-terms") || "Please state your proposed payment terms"}`,
+          `Quotation currency: ${value("currency") || "USD"}`,
+          `Quote deadline: ${value("quote-deadline") || "Please advise your earliest quotation date"}`
+        ].join("\n\n");
+        const combinedBody = `${value("email-body")}\n\n---------------- FORMAL LETTER ----------------\n\n${formalLetter}`;
+        const confirmed = window.confirm(`Open your email app to send the email and formal letter to ${supplierEmail}?`);
+        if (!confirmed) {
+          saveStatus.textContent = "Sending canceled. Your email and letter drafts are unchanged.";
+          return;
+        }
+        const mailto = `mailto:${encodeURIComponent(supplierEmail)}?subject=${encodeURIComponent(value("email-subject"))}&body=${encodeURIComponent(combinedBody)}`;
+        window.location.href = mailto;
+        saveStatus.textContent = "Confirmation received. Your email app should open with the email and formal letter addressed to the supplier. Press Send in that app to complete delivery.";
+      });
+      ["supplier-name", "supplier-address", "supplier-email", "rfq-number", "rfq-title", "quote-deadline", "delivery-destination", "incoterms", "payment-terms", "currency", "buyer-name", "buyer-email", "letter-body"]
+        .forEach((id) => document.getElementById(id).addEventListener("input", renderPreview));
+
+      document.getElementById("save-rfq-draft").addEventListener("click", async (event) => {
+        const button = event.currentTarget;
+        if (!orgId) {
+          saveStatus.textContent = "No active organization is selected. Return to the dashboard and sign in to your organization.";
+          return;
+        }
+        if (!document.getElementById("supplier-email").checkValidity()) {
+          saveStatus.textContent = "Enter a valid supplier email address.";
+          return;
+        }
+        if (!value("rfq-number") || !value("rfq-title") || !value("delivery-destination") || !value("email-subject") || !value("email-body")) {
+          saveStatus.textContent = "RFQ reference, title, delivery destination, email subject, and email body are required.";
+          return;
+        }
+        button.disabled = true;
+        saveStatus.textContent = "Saving RFQ and email draft…";
+        try {
+          if (!rfqId) {
+            const rfqResult = await createRfq({
+              project_id: packageData.project?.id || null,
+              rfq_number: value("rfq-number"),
+              title: value("rfq-title"),
+              delivery_destination: value("delivery-destination"),
+              payment_terms: value("payment-terms"),
+              quote_deadline: value("quote-deadline") ? new Date(`${value("quote-deadline")}T23:59:59`).toISOString() : null,
+              items: packageData.items.map((item) => ({
+                boq_item_id: /^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(String(item.id || "")) ? item.id : null,
+                description: item.description,
+                technical_notes: [item.technical_specification, item.notes].filter(Boolean).join("; ") || null,
+                quantity: Number(item.quantity),
+                unit: item.unit
+              }))
+            }, orgId);
+            rfqId = rfqResult.rfq?.id;
+          }
+          await draftOutboundMessageForApproval({
+            rfq_id: rfqId || null,
+            channel: selectedSender().channel,
+            sender_address: selectedSender().senderEmail || undefined,
+            recipient_address: value("supplier-email"),
+            subject: value("email-subject"),
+            body_text: value("email-body")
+          }, orgId);
+          saveStatus.textContent = "RFQ saved and email draft submitted to the approval queue. Nothing has been sent to the supplier.";
+          button.textContent = "Draft Saved for Approval";
+        } catch (error) {
+          saveStatus.textContent = `Could not save the draft: ${error.message}`;
+          button.disabled = false;
+        }
+      });
+
+      initialize().catch((error) => { packageStatus.textContent = `Could not load correspondence package: ${error.message}`; });
+    </script>
+  </body>
+</html>
