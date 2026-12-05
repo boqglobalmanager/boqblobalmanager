@@ -1,4 +1,5 @@
 import { BRAND_CONFIG } from "./brand.js";
+import { PUBLIC_API_BASE_URL } from "./deployment-config.js";
 
 /**
  * Frontend configuration.
@@ -15,7 +16,7 @@ export const APP_CONFIG = Object.freeze({
   supabaseAnonKey: injected.PUBLIC_SUPABASE_ANON_KEY || "sb_publishable_RLgQcGgjd_XIl2tgBQBiBw_yXe_vFtm",
   // localhost is only valid for a developer's own machine. Production must
   // inject the globally reachable API origin during deployment.
-  apiBaseUrl: injected.PUBLIC_API_BASE_URL || (isLocalDevelopment ? "http://localhost:4000" : ""),
+  apiBaseUrl: injected.PUBLIC_API_BASE_URL || PUBLIC_API_BASE_URL || (isLocalDevelopment ? "http://localhost:4000" : ""),
   storageKeys: {
     activeOrgId: "icg_active_org_id",
     locale: "icg_locale",
