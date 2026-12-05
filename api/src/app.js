@@ -1,5 +1,4 @@
-// api/src/app.js (complete revised file with platform-admin-routes.js wired)
-import "dotenv/config";
+// Express application shared by the local Node server and Cloudflare Worker.
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -13,7 +12,6 @@ import platformAdminRoutes from "./routes/platform-admin-routes.js";
 import supplierDiscoveryRoutes from "./routes/supplier-discovery-routes.js";
 
 const app = express();
-const port = Number(process.env.PORT || 4000);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "http://localhost:4173")
   .split(",")
   .map((s) => s.trim())
@@ -63,6 +61,4 @@ app.use((err, _req, res, _next) => {
   res.status(err.status || 500).json({ error: err.message || "Internal server error" });
 });
 
-app.listen(port, () => {
-  console.log(`IRONCREST GLOBAL API listening on http://localhost:${port}`);
-});
+export default app;

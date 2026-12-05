@@ -1,0 +1,13 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "ironcrest-global-api",
+  "main": "src/cloudflare-worker.js",
+  "compatibility_date": "2026-12-05",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    "NODE_ENV": "production",
+    "ALLOWED_ORIGINS": "https://ironcrestglobal.github.io",
+    "OPENAI_MODEL": "gpt-4o-mini"
+  }
+}

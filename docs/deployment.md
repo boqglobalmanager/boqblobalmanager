@@ -6,27 +6,30 @@
   - Node.js API server running locally on `http://localhost:4000`
   - Secrets stored only in local `.env` (gitignored)
 - **Production Environment:**
-  - Static frontend hosted on **Cloudflare Pages** (with `_headers` and `_redirects`)
-  - Backend REST API and background workers deployed to a hardened Node.js 18/20 container host behind **Cloudflare Proxy / WAF**
+  - Static frontend hosted on **GitHub Pages** or **Cloudflare Pages**
+  - Backend REST API deployed to **Cloudflare Workers** or a hardened Node.js 18/20 container host behind **Cloudflare Proxy / WAF**
   - Database, Auth, and Storage hosted on **Supabase**
 
-## 1A. GitHub Pages Testing (No Custom Domain Required)
+## 1A. GitHub Pages + Cloudflare Workers Testing (No Custom Domain Required)
 GitHub Pages hosts only the static frontend. Supplier discovery and other API features
-also require the Node API to run at a public HTTPS address; `localhost:4000` refers to
-the visitor's own computer and cannot be used by a GitHub Pages site.
+also need a public API address; `localhost:4000` refers to the visitor's own computer.
+The API can run as a Cloudflare Worker and use its `workers.dev` URL, without a custom
+domain.
 
-This repository includes a Render Blueprint (`render.yaml`) for a temporary test API:
-1. In Render, create a new Blueprint and connect this GitHub repository.
-2. Enter the requested `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY`
-   values in Render's private environment settings. Never commit these values.
-3. After the API deploys, open `https://<your-render-service>.onrender.com/health` and
-   confirm it returns `{"status":"ok", ...}`.
-4. Set `PUBLIC_API_BASE_URL` in `assets/js/deployment-config.js` to the API's public
-   origin only (for example, `https://ironcrest-global-api.onrender.com`; do not add
-   `/api/v1`), then commit and push that change so GitHub Pages redeploys the frontend.
+1. From Cloudflare **Workers & Pages**, create a Worker and connect this GitHub repository.
+2. Set the Worker root directory to `api`, build command to `npm ci`, and deploy command
+   to `npx wrangler deploy`. The API's `wrangler.jsonc` uses Cloudflare's Node HTTP server
+   bridge to run the Express routes.
+3. Add these Worker secrets in Cloudflare settings: `SUPABASE_URL`,
+   `SUPABASE_SERVICE_ROLE_KEY`, and `OPENAI_API_KEY`. Never commit secret values.
+4. Deploy the Worker. Its URL has the form
+   `https://ironcrest-global-api.<your-account-subdomain>.workers.dev`.
+5. Open that URL plus `/health` and confirm it returns `{"status":"ok", ...}`.
+6. Set `PUBLIC_API_BASE_URL` in `assets/js/deployment-config.js` to the Worker origin
+   only (without `/api/v1`), then commit and push so GitHub Pages redeploys the frontend.
 
-The Blueprint allows the GitHub Pages origin `https://ironcrestglobal.github.io` via
-`ALLOWED_ORIGINS`. Update that setting if the frontend uses a different Pages host.
+The Worker allows the GitHub Pages origin `https://ironcrestglobal.github.io` via its
+`ALLOWED_ORIGINS` setting. Update it if the frontend uses another Pages host.
 
 ## 2. Production Environment Variables
 Configure these in your backend host's encrypted secret manager (never in frontend files):
