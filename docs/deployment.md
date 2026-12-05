@@ -31,6 +31,15 @@ domain.
 The Worker allows the GitHub Pages origin `https://ironcrestglobal.github.io` via its
 `ALLOWED_ORIGINS` setting. Update it if the frontend uses another Pages host.
 
+## 1B. Host the Frontend on Cloudflare Pages
+To publish the same site on Cloudflare, create a separate Pages project and connect this
+repository to GitHub. Use production branch `main`, build command `node scripts/build-pages.mjs`,
+and build output directory `dist`. The build copies only HTML, assets, and app pages; it
+does not publish API source or repository files. Cloudflare assigns a `pages.dev` URL, so
+no custom domain or DNS records are required. Add that URL's origin to the API Worker's
+`ALLOWED_ORIGINS` setting if using this frontend, and set `PUBLIC_API_BASE_URL` to the
+Worker's `workers.dev` origin before deploying the frontend.
+
 ## 2. Production Environment Variables
 Configure these in your backend host's encrypted secret manager (never in frontend files):
 - `PORT=4000`
