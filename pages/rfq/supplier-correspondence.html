@@ -197,6 +197,17 @@
         ).join("\n");
       }
 
+      function defaultRfqTitle() {
+        const projectName = [
+          packageData.project?.name,
+          packageData.project?.project_name,
+          packageData.project?.title
+        ].find((name) => typeof name === "string" && name.trim());
+        return projectName
+          ? `Request for Quotation — ${projectName.trim()}`
+          : "Request for Quotation — BOQ Items";
+      }
+
       function selectedSender() {
         const onBehalf = value("sender-mode") === "ironcrest_on_behalf";
         const userName = registeredUserName || value("buyer-name") || "Registered user";
@@ -219,11 +230,11 @@
         const supplier = value("supplier-name") || "Supplier";
         const sender = selectedSender();
         const ref = value("rfq-number");
-        const title = value("rfq-title") || `Request for Quotation — ${packageData.items[0]?.description || "BOQ Items"}`;
+        const title = value("rfq-title") || defaultRfqTitle();
         const deadline = value("quote-deadline") || "Please advise your earliest quotation date";
         const items = itemLines();
         setValue("rfq-title", title);
-        setValue("email-subject", `${ref} — Request for Quotation: ${title}`);
+        setValue("email-subject", `${ref} — ${title}`);
         setValue("email-body", `Dear ${supplier} Sales Team,\n\nPlease provide your formal quotation for the items below under RFQ ${ref}.\n\n${items}\n\nDelivery destination: ${value("delivery-destination") || "To be confirmed"}\nIncoterms: ${value("incoterms") || "Please state your offered Incoterm"}\nPayment terms: ${value("payment-terms") || "Please state your proposed payment terms"}\nQuotation currency: ${value("currency") || "USD"}\nQuote deadline: ${deadline}\n\nPlease include unit and total prices, country of origin, manufacturer, technical compliance, lead time, quotation validity, packing details, and any deviations from the requested specifications. Please attach relevant product datasheets and certificates.\n\nRegards,\n${sender.signature}`);
         setValue("letter-body", `Dear ${supplier} Sales Team,\n\n${sender.onBehalf ? `${platformName} is writing on behalf of ${registeredUserName || value("buyer-name") || "the registered user"}${buyerOrganizationName ? ` of ${buyerOrganizationName}` : ""} to invite your company` : `${registeredUserName || value("buyer-name") || "The buyer"} invites your company`} to submit a formal quotation for the bill of quantities listed in this request. Please review the descriptions, specifications, quantities, and delivery requirements carefully.\n\nPlease provide your unit and total prices, country of origin, manufacturer, technical compliance, delivery lead time, quotation validity, packing details, and any deviations or exclusions. Include relevant product data sheets and certificates with your offer.\n\nPlease submit your quotation by ${deadline}. If you need clarification, identify the affected BOQ item number and describe the information required.\n\nWe appreciate your participation and look forward to reviewing your offer.\n\nSincerely,\n${sender.signature}`);
         renderPreview();
@@ -319,7 +330,7 @@
         const now = new Date();
         const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
         setValue("rfq-number", `ICG-RFQ-${stamp}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`);
-        setValue("rfq-title", `Request for Quotation — ${packageData.items[0].description}`);
+        setValue("rfq-title", defaultRfqTitle());
         setValue("quote-deadline", datePlusDays(14));
         if (projectDestination) setValue("delivery-destination", projectDestination);
         try {
