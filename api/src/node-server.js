@@ -3,5 +3,5 @@ import app from "./app.js";
 
 const port = Number(process.env.PORT || 4000);
 app.listen(port, () => {
-  console.log(`IRONCREST GLOBAL API listening on http://localhost:${port}`);
+  console.log(`BOQ Global Manager API listening on http://localhost:${port}`);
 });

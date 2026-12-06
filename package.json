@@ -2,7 +2,7 @@
   "name": "ironcrest-global",
   "version": "0.1.0",
   "private": true,
-  "description": "IRONCREST GLOBAL — Intelligent Global Procurement Platform (Phase 1 Foundation)",
+  "description": "BOQ Global Manager — Intelligent Global Procurement Platform (Phase 1 Foundation)",
   "engines": {
     "node": ">=18.0.0 <21.0.0"
   },

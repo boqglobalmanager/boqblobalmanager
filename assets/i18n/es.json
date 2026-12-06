@@ -1,6 +1,6 @@
 {
   "brand": {
-    "name": "IRONCREST GLOBAL",
+    "name": "BOQ Global Manager",
     "tagline": "Adquisiciones Globales Inteligentes"
   },
   "nav": {
@@ -23,7 +23,7 @@
   "hero": {
     "badge": "Compras B2B Empresariales e Inteligencia de Proveedores",
     "title": "Encuentre Proveedores Globales y Gestione Cotizaciones con Precisión",
-    "subtitle": "IRONCREST GLOBAL ayuda a empresas comerciales, contratistas, fabricantes y corporaciones a estructurar requisitos de compra, comparar ofertas y controlar cada aprobación.",
+    "subtitle": "BOQ Global Manager ayuda a empresas comerciales, contratistas, fabricantes y corporaciones a estructurar requisitos de compra, comparar ofertas y controlar cada aprobación.",
     "primaryCta": "Registrar Empresa",
     "secondaryCta": "Solicitar Demo"
   },

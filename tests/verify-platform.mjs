@@ -39,7 +39,7 @@ async function waitForHealth(baseUrl, timeoutMs = 8000) {
   throw new Error(`API health endpoint did not respond within ${timeoutMs}ms`);
 }
 
-console.log("=== IRONCREST GLOBAL — Full Platform & API Verification Suite ===");
+console.log("=== BOQ Global Manager — Full Platform & API Verification Suite ===");
 
 const localeCodes = ["en", "ar", "ckb", "fr", "de", "tr", "zh-CN", "es", "ru"];
 
@@ -81,7 +81,7 @@ const expectedKeys = flattenKeys(dictionaries.en).sort();
 for (const code of localeCodes) {
   const keys = flattenKeys(dictionaries[code]).sort();
   assert.deepEqual(keys, expectedKeys, `Translation key mismatch in ${code}.json`);
-  assert.equal(dictionaries[code].brand.name, "IRONCREST GLOBAL");
+  assert.equal(dictionaries[code].brand.name, "BOQ Global Manager");
 }
 
 assert.notEqual(dictionaries.ckb.hero.title, dictionaries.ar.hero.title, "ckb must not copy Arabic translations");

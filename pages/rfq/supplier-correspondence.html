@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Prepare Supplier Correspondence — IRONCREST GLOBAL</title>
+    <title>Prepare Supplier Correspondence — BOQ Global Manager</title>
     <link rel="stylesheet" href="../../assets/css/variables.css" />
     <link rel="stylesheet" href="../../assets/css/themes.css" />
     <link rel="stylesheet" href="../../assets/css/main.css" />
@@ -28,7 +28,7 @@
   <body>
     <header class="site-header no-print">
       <div class="container header-inner">
-        <a class="brand-link" href="../../dashboard.html"><div class="brand-title">IRONCREST GLOBAL — Supplier Correspondence</div></a>
+        <a class="brand-link" href="../../dashboard.html"><div class="brand-title">BOQ Global Manager — Supplier Correspondence</div></a>
         <div class="toolbar-controls">
           <a class="btn btn-secondary" href="./rfq-list.html">RFQs</a>
           <a class="btn btn-secondary" href="../../dashboard.html">Dashboard</a>
@@ -47,7 +47,7 @@
           <label>Correspondence voice
             <select id="sender-mode" style="display:block;width:100%;padding:0.55rem;margin-top:0.3rem;">
               <option value="registered_user">Write directly in my registered name</option>
-              <option value="ironcrest_on_behalf">IRONCREST GLOBAL writes on my behalf</option>
+              <option value="ironcrest_on_behalf">BOQ Global Manager writes on my behalf</option>
             </select>
           </label>
           <p id="sender-mode-description" style="color:var(--text-secondary);margin-top:0.4rem;"></p>
@@ -127,7 +127,7 @@
 
     <article id="letter-print" class="letter-sheet">
       <header style="display:flex;justify-content:space-between;gap:1rem;border-bottom:2px solid #263b52;padding-bottom:0.8rem;">
-        <div><strong id="preview-buyer-name">IRONCREST GLOBAL</strong><div id="preview-representation"></div><div id="preview-buyer-email"></div></div>
+        <div><strong id="preview-buyer-name">BOQ Global Manager</strong><div id="preview-representation"></div><div id="preview-buyer-email"></div></div>
         <div style="text-align:right;"><strong>REQUEST FOR QUOTATION</strong><div>Reference: <span id="preview-rfq-number"></span></div><div>Date: <span id="preview-date"></span></div></div>
       </header>
       <p style="margin-top:1.2rem;">To: <strong id="preview-supplier-name">Supplier</strong><br /><span id="preview-supplier-address"></span><br /><span id="preview-supplier-email"></span></p>
@@ -158,7 +158,7 @@
       let registeredUserName = "";
       let registeredUserEmail = "";
       let buyerOrganizationName = "";
-      const platformName = "IRONCREST GLOBAL";
+      const platformName = "BOQ Global Manager";
 
       function value(id) { return document.getElementById(id).value.trim(); }
       function setValue(id, next) { document.getElementById(id).value = next || ""; }
@@ -331,7 +331,7 @@
           if (projectDestination) setValue("delivery-destination", projectDestination);
           setValue("currency", org.preferred_currency || "USD");
         } catch (_) {
-          setValue("buyer-name", "IRONCREST GLOBAL");
+          setValue("buyer-name", "BOQ Global Manager");
         }
         document.getElementById("sender-mode-description").textContent = selectedSender().representation;
         generateDrafts();

@@ -62,10 +62,13 @@ function initBrandAssets() {
   if (!favicon) {
     favicon = document.createElement("link");
     favicon.rel = "icon";
-    favicon.type = "image/png";
     document.head.appendChild(favicon);
   }
-  favicon.href = BRAND_CONFIG.logoMark;
+  favicon.type = "image/svg+xml";
+  const appScript = [...document.scripts].find((script) => /\/assets\/js\/app\.js(?:\?|$)/.test(script.src));
+  favicon.href = appScript
+    ? new URL(`../../${BRAND_CONFIG.logoMark}`, appScript.src).href
+    : new URL(`./${BRAND_CONFIG.logoMark}`, document.baseURI).href;
 }
 
 async function initAuthenticatedNavigation() {

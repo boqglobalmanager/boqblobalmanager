@@ -1,9 +1,9 @@
 /**
- * Centralized brand and domain configuration for IRONCREST GLOBAL.
+ * Centralized brand and domain configuration for BOQ Global Manager.
  * Update values here to reflect confirmed domains or visual tokens.
  */
 export const BRAND_CONFIG = Object.freeze({
-  name: "IRONCREST GLOBAL",
+  name: "BOQ Global Manager",
   tagline: "Intelligent Global Procurement",
   domain: "procurement.ironcrest.invalid",
   supportEmail: "support@ironcrest.invalid",
@@ -22,5 +22,5 @@ export const BRAND_CONFIG = Object.freeze({
     { code: "es", name: "Spanish", nativeName: "Español", dir: "ltr" },
     { code: "ru", name: "Russian", nativeName: "Русский", dir: "ltr" }
   ],
-  logoMark: "/assets/images/Ironcrest Global Logistics Emblem.png"
+  logoMark: "assets/images/boq-global-manager-mark.svg"
 });

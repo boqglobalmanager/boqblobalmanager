@@ -1,4 +1,4 @@
-# IRONCREST GLOBAL — Quality Assurance & Production Launch Checklist
+# BOQ Global Manager — Quality Assurance & Production Launch Checklist
 
 ## Security & Governance
 - [ ] `node tests/verify-platform.mjs` passes with zero errors.

@@ -1,4 +1,4 @@
-# IRONCREST GLOBAL — Cloudflare & Production Deployment Guide
+# BOQ Global Manager — Cloudflare & Production Deployment Guide
 
 ## 1. Environment Separation
 - **Local Development (macOS Big Sur 11.7.11):**

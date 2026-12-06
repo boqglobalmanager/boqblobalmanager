@@ -48,4 +48,4 @@ function stop(code = 0) {
 process.on("SIGINT", () => stop(0));
 process.on("SIGTERM", () => stop(0));
 
-console.log("Starting IRONCREST GLOBAL site (http://localhost:4173) and API (http://localhost:4000)...");
+console.log("Starting BOQ Global Manager site (http://localhost:4173) and API (http://localhost:4000)...");
