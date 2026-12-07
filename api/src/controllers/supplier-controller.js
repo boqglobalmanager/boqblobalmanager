@@ -163,12 +163,16 @@ function fallbackSearchPhrases(description) {
 function matchesItem(resultText, searchPhrases) {
   const resultWords = new Set(resultText.toLocaleLowerCase().match(/[\p{L}\p{N}]+/gu) || []);
   return searchPhrases.some((phrase) => {
-    const words = phraseKeywords(phrase);
+    const allWords = phraseKeywords(phrase);
+    const hasDimension = allWords.some((word) => /^\d+(?:\.\d+)?$/.test(word)) && allWords.includes("mm");
+    const words = hasDimension
+      ? allWords.filter((word) => word !== "mm" && !/^\d+(?:\.\d+)?$/.test(word))
+      : allWords;
     const matchedWords = words.filter((word) => {
       if (resultWords.has(word)) return true;
       return word.endsWith("s") ? resultWords.has(word.slice(0, -1)) : resultWords.has(`${word}s`);
     });
-    const requiredWords = words.length <= 2 ? words.length : Math.max(2, Math.ceil(words.length * 0.7));
+    const requiredWords = words.length <= 2 ? words.length : Math.max(1, Math.ceil(words.length * 0.7));
     return words.length > 0 && matchedWords.length >= requiredWords;
   });
 }
@@ -202,6 +206,45 @@ function parseDuckDuckGoHtml(html) {
     const snippet = resultTail.match(/<[^>]*class=["'][^"']*result__snippet[^"']*["'][^>]*>([\s\S]*?)<\/[^>]+>/i)?.[1] || "";
     return { title: stripTags(match[2]), link, description: stripTags(snippet) };
   }).filter((result) => result.title && result.link);
+}
+
+function parseGoogleHtml(html) {
+  const source = String(html || "");
+  const candidates = [];
+
+  for (const match of source.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    let link = decodeHtml(match[1]);
+    if (link.startsWith("/url?q=")) {
+      try {
+        link = new URL(link, "https://www.google.com").searchParams.get("q") || "";
+      } catch (_) {
+        link = "";
+      }
+    } else if (link.startsWith("/search?") || link.startsWith("#") || link.includes("google.com")) {
+      continue;
+    } else if (link.startsWith("//")) {
+      link = `https:${link}`;
+    }
+
+    const title = stripTags(match[2]);
+    if (!title || !/^https?:\/\//i.test(link)) continue;
+    if (/google\.com|facebook\.com|linkedin\.com|youtube\.com/i.test(link)) continue;
+
+    const nearbyText = source.slice(match.index + match[0].length, match.index + match[0].length + 700);
+    const description = stripTags(nearbyText
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
+      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
+      .slice(0, 500));
+
+    candidates.push({ title, link, description: description.slice(0, 300) });
+  }
+
+  const unique = new Set();
+  return candidates.filter((candidate) => {
+    if (unique.has(candidate.link)) return false;
+    unique.add(candidate.link);
+    return true;
+  });
 }
 
 function addSupplierResults(candidates, { item, keyword, country, query, unique }) {
@@ -352,6 +395,7 @@ export async function searchWebSuppliersPayload(body, env = {}) {
   let successfulSearchRequests = 0;
   let failedSearchRequests = 0;
   let duckduckgoRequests = 0;
+  let googleRequests = 0;
   const queuedSearches = searches.slice(0, 24).filter((search) => {
     if (seenQueries.has(search.query)) return false;
     seenQueries.add(search.query);
@@ -380,8 +424,26 @@ export async function searchWebSuppliersPayload(body, env = {}) {
     const bingAdded = addSupplierResults(bingCandidates, { item, keyword, country, query, unique });
     if (bingAdded > 0) return;
 
-    // Bing RSS may return an empty or non-RSS response even when its HTML results page
-    // has matches. Use DuckDuckGo HTML as a public fallback for that exact query.
+    // Bing RSS may miss product-specific suppliers. Search Google HTML next,
+    // then use DuckDuckGo as an additional public fallback.
+    googleRequests += 1;
+    try {
+      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&num=20&hl=en`;
+      const googleResponse = await fetch(googleUrl, {
+        headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (googleResponse.ok) {
+        successfulSearchRequests += 1;
+        const googleAdded = addSupplierResults(parseGoogleHtml(await googleResponse.text()), { item, keyword, country, query, unique });
+        if (googleAdded > 0) return;
+      } else {
+        failedSearchRequests += 1;
+      }
+    } catch (_) {
+      failedSearchRequests += 1;
+    }
+
     try {
       duckduckgoRequests += 1;
       const fallbackUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
@@ -427,6 +489,7 @@ export async function searchWebSuppliersPayload(body, env = {}) {
         attempted_requests: Math.min(seenQueries.size, 24),
         successful_requests: successfulSearchRequests,
         failed_requests: failedSearchRequests,
+        google_requests: googleRequests,
         fallback_requests: duckduckgoRequests,
         returned_sources: unique.size
       },
