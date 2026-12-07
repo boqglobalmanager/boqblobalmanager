@@ -129,12 +129,12 @@
         </div>
 
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin:1rem 0;">
-          <button id="refresh-drafts" class="btn btn-secondary" type="button">Generate / Translate Drafts</button>
+          <button id="refresh-drafts" class="btn btn-secondary" type="button">Generate Drafts in Selected Language</button>
           <button id="save-rfq-draft" class="btn btn-primary" type="button">Save RFQ + Email Draft for Approval</button>
           <button id="send-email-letter" class="btn btn-primary" type="button">Send Email + Letter</button>
           <button id="print-letter" class="btn btn-secondary" type="button">Print / Save Letter as PDF</button>
         </div>
-        <p style="font-size:0.88rem;color:var(--text-secondary);">This opens your email app with the supplier address, email, and formal letter text filled in. Review it and press Send in your email app.</p>
+        <p style="font-size:0.88rem;color:var(--text-secondary);">Drafts are generated in your browser from built-in language templates; no translation service is used. BOQ item descriptions and specifications stay as entered. Sending opens your email app for review.</p>
         <p id="save-status" role="status"></p>
       </div>
     </main>
@@ -172,9 +172,7 @@
       let registeredUserName = "";
       let registeredUserEmail = "";
       let buyerOrganizationName = "";
-      let translatedItems = null;
       let englishRfqTitle = "";
-      let translationGeneration = 0;
       const platformName = "BOQ Global Manager";
       const defaultDocumentLabels = {
         requestForQuotation: "REQUEST FOR QUOTATION",
@@ -203,6 +201,116 @@
         "zh-CN": "Simplified Chinese",
         es: "Spanish",
         ru: "Russian"
+      };
+      const localDraftTemplates = {
+        en: {
+          title: "Request for Quotation",
+          genericTitle: "BOQ Items",
+          email: "Dear {supplier} Sales Team,\n\nPlease provide your formal quotation for the following BOQ items under RFQ {ref}.\n\n{items}\n\nDelivery destination: {delivery}\nIncoterms: {incoterms}\nPayment terms: {payment}\nQuotation currency: {currency}\nQuote deadline: {deadline}\n\nPlease include unit and total prices, country of origin, manufacturer, technical compliance, lead time, quotation validity, packing details, and any deviations from the requested specifications. Please attach relevant product datasheets and certificates.\n\nRegards,\n{signature}",
+          letter: "Dear {supplier} Sales Team,\n\n{invitation} to submit a formal quotation for the bill of quantities listed in this request. Please review the descriptions, specifications, quantities, and delivery requirements carefully.\n\nPlease provide your unit and total prices, country of origin, manufacturer, technical compliance, delivery lead time, quotation validity, packing details, and any deviations or exclusions. Include relevant product data sheets and certificates with your offer.\n\nPlease submit your quotation by {deadline}. If you need clarification, identify the affected BOQ item number and describe the information required.\n\nWe appreciate your participation and look forward to reviewing your offer.\n\nSincerely,\n{signature}",
+          invitationDirect: "{buyer} invites your company",
+          invitationOnBehalf: "{platform} is writing on behalf of {buyer}{organization} and invites your company",
+          incotermsFallback: "Please state your offered Incoterm",
+          paymentFallback: "Please state your proposed payment terms",
+          deadlineFallback: "Please advise your earliest quotation date",
+          labels: { requestForQuotation: "REQUEST FOR QUOTATION", reference: "Reference:", date: "Date:", to: "To:", item: "Item", description: "Description / specification", quantity: "Quantity", deliveryDestination: "Delivery destination:", incoterms: "Incoterms:", paymentTerms: "Payment terms:", quoteDeadline: "Quote deadline:", quotationCurrency: "Quotation currency:", preparedBy: "Prepared by", boqItems: "Bill of quantities" }
+        },
+        ar: {
+          title: "طلب تقديم عرض أسعار",
+          genericTitle: "بنود جدول الكميات",
+          email: "السادة فريق مبيعات {supplier} المحترمون،\n\nيرجى تزويدنا بعرض أسعار رسمي لبنود جدول الكميات التالية بموجب طلب الأسعار رقم {ref}.\n\n{items}\n\nوجهة التسليم: {delivery}\nشروط التجارة الدولية: {incoterms}\nشروط الدفع: {payment}\nعملة التسعير: {currency}\nالموعد النهائي للعرض: {deadline}\n\nيرجى تضمين أسعار الوحدة والإجمالي وبلد المنشأ والشركة المصنعة والمطابقة الفنية ومدة التوريد وصلاحية العرض وتفاصيل التعبئة وأي اختلافات عن المواصفات المطلوبة. يرجى إرفاق نشرات المنتجات والشهادات ذات الصلة.\n\nمع التحية،\n{signature}",
+          letter: "السادة فريق مبيعات {supplier} المحترمون،\n\n{invitation} لتقديم عرض أسعار رسمي لبنود جدول الكميات الواردة في هذا الطلب. يرجى مراجعة الأوصاف والمواصفات والكميات ومتطلبات التسليم بعناية.\n\nيرجى تقديم أسعار الوحدة والإجمالي وبلد المنشأ والشركة المصنعة والمطابقة الفنية ومدة التوريد وصلاحية العرض وتفاصيل التعبئة وأي استثناءات أو اختلافات، مع إرفاق نشرات المنتجات والشهادات ذات الصلة.\n\nيرجى تقديم عرضكم قبل {deadline}. ولأي استفسار، يرجى تحديد رقم البند المعني وذكر المعلومات المطلوبة.\n\nنشكركم على اهتمامكم ونتطلع إلى مراجعة عرضكم.\n\nوتفضلوا بقبول فائق الاحترام،\n{signature}",
+          invitationDirect: "تدعوكم {buyer}",
+          invitationOnBehalf: "تكتب {platform} نيابةً عن {buyer}{organization} وتدعو شركتكم",
+          incotermsFallback: "يرجى تحديد شرط التجارة الدولية المقترح",
+          paymentFallback: "يرجى تحديد شروط الدفع المقترحة",
+          deadlineFallback: "يرجى تحديد أقرب موعد لتقديم عرضكم",
+          labels: { requestForQuotation: "طلب تقديم عرض أسعار", reference: "المرجع:", date: "التاريخ:", to: "إلى:", item: "البند", description: "الوصف / المواصفات", quantity: "الكمية", deliveryDestination: "وجهة التسليم:", incoterms: "شروط التجارة الدولية:", paymentTerms: "شروط الدفع:", quoteDeadline: "الموعد النهائي للعرض:", quotationCurrency: "عملة العرض:", preparedBy: "إعداد", boqItems: "جدول الكميات" }
+        },
+        ckb: {
+          title: "داواکاری پێشکەشکردنی نرخ",
+          genericTitle: "بڕگەکانی خشتەی بڕەکان",
+          email: "بەڕێزان، تیمی فرۆشتنی {supplier}،\n\nتکایە نرخی فەرمی بۆ بڕگەکانی خشتەی بڕەکانی خوارەوە بنێرن، بە ژمارەی داواکاری نرخ {ref}.\n\n{items}\n\nشوێنی گەیاندن: {delivery}\nمەرجەکانی بازرگانی نێودەوڵەتی: {incoterms}\nمەرجەکانی پارەدان: {payment}\nدراوی نرخدان: {currency}\nکۆتا ڕۆژی پێشکەشکردنی نرخ: {deadline}\n\nتکایە نرخی یەکە و کۆی گشتی، وڵاتی بەرهەمهێنان، کۆمپانیای بەرهەمهێنەر، گونجانی تەکنیکی، ماوەی گەیاندن، ماوەی کاری نرخ، وردەکاری پاکەتکردن و هەر جیاوازییەک لەگەڵ تایبەتمەندییە داواکراوەکان بخەنە ناوەڕۆک. تکایە زانیاری بەرهەم و بڕوانامە پەیوەندیدارەکان هاوپێچ بکەن.\n\nلەگەڵ ڕێزدا،\n{signature}",
+          letter: "بەڕێزان، تیمی فرۆشتنی {supplier}،\n\n{invitation} بۆ پێشکەشکردنی نرخی فەرمی بۆ بڕگەکانی خشتەی بڕەکانی ئەم داواکارییە. تکایە وەسف، تایبەتمەندی، بڕ و پێداویستییەکانی گەیاندن بە وردی بخوێننەوە.\n\nتکایە نرخی یەکە و کۆی گشتی، وڵاتی بەرهەمهێنان، کۆمپانیای بەرهەمهێنەر، گونجانی تەکنیکی، ماوەی گەیاندن، ماوەی کاری نرخ، وردەکاری پاکەتکردن و هەر جیاوازی یان دەرخستنێک بنووسن و زانیاری بەرهەم و بڕوانامە پەیوەندیدارەکان هاوپێچ بکەن.\n\nتکایە نرخەکەتان پێش {deadline} پێشکەش بکەن. ئەگەر ڕوونکردنەوەتان پێویستە، ژمارەی بڕگەکە دیاری بکەن و زانیاری پێویست بنووسن.\n\nسوپاس بۆ بەشدارییەکەتان؛ چاوەڕێی پێشکەشکردنی نرخەکەتانین.\n\nلەگەڵ ڕێزدا،\n{signature}",
+          invitationDirect: "{buyer} داوا لە کۆمپانیاکەتان دەکات",
+          invitationOnBehalf: "{platform} بە ناوی {buyer}{organization} پەیوەندیتان پێوە دەکات و داوا لە کۆمپانیاکەتان دەکات",
+          incotermsFallback: "تکایە مەرجی بازرگانی نێودەوڵەتی پێشنیارکراو دیاری بکەن",
+          paymentFallback: "تکایە مەرجەکانی پارەدانی پێشنیارکراو دیاری بکەن",
+          deadlineFallback: "تکایە زووترین کاتی پێشکەشکردنی نرخ دیاری بکەن",
+          labels: { requestForQuotation: "داواکاری پێشکەشکردنی نرخ", reference: "ژمارە:", date: "بەروار:", to: "بۆ:", item: "بڕگە", description: "وەسف / تایبەتمەندی", quantity: "بڕ", deliveryDestination: "شوێنی گەیاندن:", incoterms: "مەرجەکانی بازرگانی:", paymentTerms: "مەرجەکانی پارەدان:", quoteDeadline: "کۆتا ڕۆژی نرخ:", quotationCurrency: "دراوی نرخ:", preparedBy: "ئامادەکراوە لەلایەن", boqItems: "خشتەی بڕەکان" }
+        },
+        fr: {
+          title: "Demande de devis",
+          genericTitle: "Articles du bordereau",
+          email: "Bonjour à l'équipe commerciale de {supplier},\n\nVeuillez nous transmettre votre offre officielle pour les articles du bordereau ci-dessous, référence {ref}.\n\n{items}\n\nLieu de livraison : {delivery}\nIncoterms : {incoterms}\nConditions de paiement : {payment}\nDevise du devis : {currency}\nDate limite de remise : {deadline}\n\nVeuillez indiquer les prix unitaires et totaux, le pays d'origine, le fabricant, la conformité technique, le délai de livraison, la validité de l'offre, l'emballage et tout écart par rapport aux spécifications demandées. Joignez les fiches techniques et certificats pertinents.\n\nCordialement,\n{signature}",
+          letter: "Bonjour à l'équipe commerciale de {supplier},\n\n{invitation} à remettre un devis officiel pour les articles du bordereau de cette demande. Veuillez examiner attentivement les descriptions, spécifications, quantités et exigences de livraison.\n\nVeuillez indiquer les prix unitaires et totaux, le pays d'origine, le fabricant, la conformité technique, le délai de livraison, la validité de l'offre, l'emballage et toute réserve ou différence. Joignez les fiches techniques et certificats pertinents.\n\nMerci de remettre votre offre avant le {deadline}. Pour toute question, indiquez le numéro de l'article concerné et les précisions nécessaires.\n\nNous vous remercions de votre participation et attendons votre offre.\n\nCordialement,\n{signature}",
+          invitationDirect: "{buyer} invite votre entreprise",
+          invitationOnBehalf: "{platform} écrit au nom de {buyer}{organization} et invite votre entreprise",
+          incotermsFallback: "Veuillez indiquer l'Incoterm proposé",
+          paymentFallback: "Veuillez indiquer les conditions de paiement proposées",
+          deadlineFallback: "Veuillez indiquer votre première date possible de remise d'offre",
+          labels: { requestForQuotation: "DEMANDE DE DEVIS", reference: "Référence :", date: "Date :", to: "À :", item: "Article", description: "Description / spécification", quantity: "Quantité", deliveryDestination: "Lieu de livraison :", incoterms: "Incoterms :", paymentTerms: "Conditions de paiement :", quoteDeadline: "Date limite :", quotationCurrency: "Devise du devis :", preparedBy: "Préparé par", boqItems: "Bordereau des quantités" }
+        },
+        de: {
+          title: "Angebotsanfrage",
+          genericTitle: "Positionen des Leistungsverzeichnisses",
+          email: "Guten Tag, Vertriebsteam von {supplier},\n\nbitte senden Sie uns ein verbindliches Angebot für die folgenden Leistungsverzeichnis-Positionen zur Anfrage {ref}.\n\n{items}\n\nLieferort: {delivery}\nIncoterms: {incoterms}\nZahlungsbedingungen: {payment}\nAngebotswährung: {currency}\nAngebotsfrist: {deadline}\n\nBitte geben Sie Einzel- und Gesamtpreise, Ursprungsland, Hersteller, technische Konformität, Lieferzeit, Angebotsgültigkeit, Verpackung sowie Abweichungen von den angeforderten Spezifikationen an. Bitte fügen Sie passende Datenblätter und Zertifikate bei.\n\nMit freundlichen Grüßen\n{signature}",
+          letter: "Guten Tag, Vertriebsteam von {supplier},\n\n{invitation}, ein verbindliches Angebot für die Positionen dieses Leistungsverzeichnisses einzureichen. Bitte prüfen Sie Beschreibungen, Spezifikationen, Mengen und Lieferanforderungen sorgfältig.\n\nBitte geben Sie Einzel- und Gesamtpreise, Ursprungsland, Hersteller, technische Konformität, Lieferzeit, Angebotsgültigkeit, Verpackung sowie Abweichungen oder Ausschlüsse an. Fügen Sie passende Datenblätter und Zertifikate bei.\n\nBitte reichen Sie Ihr Angebot bis zum {deadline} ein. Bei Rückfragen nennen Sie bitte die betreffende Positionsnummer und die benötigten Angaben.\n\nVielen Dank für Ihre Teilnahme. Wir freuen uns auf Ihr Angebot.\n\nMit freundlichen Grüßen\n{signature}",
+          invitationDirect: "{buyer} bittet Ihr Unternehmen",
+          invitationOnBehalf: "{platform} schreibt im Namen von {buyer}{organization} und bittet Ihr Unternehmen",
+          incotermsFallback: "Bitte nennen Sie Ihren angebotenen Incoterm",
+          paymentFallback: "Bitte nennen Sie Ihre vorgeschlagenen Zahlungsbedingungen",
+          deadlineFallback: "Bitte nennen Sie Ihren frühestmöglichen Angebotstermin",
+          labels: { requestForQuotation: "ANGEBOTSANFRAGE", reference: "Referenz:", date: "Datum:", to: "An:", item: "Position", description: "Beschreibung / Spezifikation", quantity: "Menge", deliveryDestination: "Lieferort:", incoterms: "Incoterms:", paymentTerms: "Zahlungsbedingungen:", quoteDeadline: "Angebotsfrist:", quotationCurrency: "Angebotswährung:", preparedBy: "Erstellt von", boqItems: "Leistungsverzeichnis" }
+        },
+        tr: {
+          title: "Teklif Talebi",
+          genericTitle: "BOQ Kalemleri",
+          email: "Sayın {supplier} Satış Ekibi,\n\nLütfen {ref} numaralı teklif talebimiz kapsamındaki aşağıdaki BOQ kalemleri için resmi teklifinizi iletin.\n\n{items}\n\nTeslimat yeri: {delivery}\nIncoterms: {incoterms}\nÖdeme koşulları: {payment}\nTeklif para birimi: {currency}\nTeklif son tarihi: {deadline}\n\nLütfen birim ve toplam fiyatları, menşe ülkesini, üreticiyi, teknik uygunluğu, teslim süresini, teklif geçerlilik süresini, ambalaj bilgilerini ve istenen teknik şartlardan sapmaları belirtin. İlgili ürün föylerini ve sertifikaları ekleyin.\n\nSaygılarımızla,\n{signature}",
+          letter: "Sayın {supplier} Satış Ekibi,\n\n{invitation}, bu talepteki BOQ kalemleri için resmi teklif sunmanızı rica eder. Lütfen açıklamaları, teknik şartları, miktarları ve teslimat gerekliliklerini dikkatle inceleyin.\n\nBirim ve toplam fiyatları, menşe ülkesini, üreticiyi, teknik uygunluğu, teslim süresini, teklif geçerliliğini, ambalaj bilgilerini ve tüm sapma veya istisnaları belirtin. İlgili ürün föylerini ve sertifikaları ekleyin.\n\nLütfen teklifinizi {deadline} tarihine kadar gönderin. Açıklama gerekiyorsa ilgili BOQ kalem numarasını ve gereken bilgiyi belirtin.\n\nKatılımınız için teşekkür eder, teklifinizi bekleriz.\n\nSaygılarımızla,\n{signature}",
+          invitationDirect: "{buyer} şirketinizi davet eder",
+          invitationOnBehalf: "{platform}, {buyer}{organization} adına yazarak şirketinizi davet eder",
+          incotermsFallback: "Lütfen teklif ettiğiniz Incoterm'i belirtin",
+          paymentFallback: "Lütfen önerdiğiniz ödeme koşullarını belirtin",
+          deadlineFallback: "Lütfen teklif verebileceğiniz en erken tarihi belirtin",
+          labels: { requestForQuotation: "TEKLİF TALEBİ", reference: "Referans:", date: "Tarih:", to: "Alıcı:", item: "Kalem", description: "Açıklama / teknik şartname", quantity: "Miktar", deliveryDestination: "Teslimat yeri:", incoterms: "Incoterms:", paymentTerms: "Ödeme koşulları:", quoteDeadline: "Teklif son tarihi:", quotationCurrency: "Teklif para birimi:", preparedBy: "Hazırlayan", boqItems: "BOQ kalemleri" }
+        },
+        "zh-CN": {
+          title: "询价函",
+          genericTitle: "工程量清单项目",
+          email: "尊敬的{supplier}销售团队：\n\n请针对编号为{ref}的询价，提交以下工程量清单项目的正式报价。\n\n{items}\n\n交货地点：{delivery}\n国际贸易术语：{incoterms}\n付款条件：{payment}\n报价币种：{currency}\n报价截止日期：{deadline}\n\n请提供单价和总价、原产国、制造商、技术符合性、交货周期、报价有效期、包装详情以及与所要求规格的任何偏差。请附上相关产品资料和证书。\n\n此致\n{signature}",
+          letter: "尊敬的{supplier}销售团队：\n\n{invitation}就本询价所列工程量清单项目提交正式报价。请仔细核对项目描述、规格、数量和交货要求。\n\n请提供单价和总价、原产国、制造商、技术符合性、交货周期、报价有效期、包装详情以及任何偏差或除外事项，并附上相关产品资料和证书。\n\n请于{deadline}前提交报价。如需澄清，请注明相关清单项目编号及所需信息。\n\n感谢贵方参与，期待收到报价。\n\n此致敬礼\n{signature}",
+          invitationDirect: "{buyer}邀请贵公司",
+          invitationOnBehalf: "{platform}代表{buyer}{organization}联系贵公司并邀请贵公司",
+          incotermsFallback: "请注明贵方建议的国际贸易术语",
+          paymentFallback: "请注明贵方建议的付款条件",
+          deadlineFallback: "请告知贵方最早可提交报价的日期",
+          labels: { requestForQuotation: "询价函", reference: "编号：", date: "日期：", to: "致：", item: "项目", description: "描述 / 规格", quantity: "数量", deliveryDestination: "交货地点：", incoterms: "国际贸易术语：", paymentTerms: "付款条件：", quoteDeadline: "报价截止日期：", quotationCurrency: "报价币种：", preparedBy: "编制人", boqItems: "工程量清单" }
+        },
+        es: {
+          title: "Solicitud de cotización",
+          genericTitle: "Partidas del BOQ",
+          email: "Estimado equipo de ventas de {supplier}:\n\nSolicitamos una cotización formal para las siguientes partidas del BOQ, referencia {ref}.\n\n{items}\n\nDestino de entrega: {delivery}\nIncoterms: {incoterms}\nCondiciones de pago: {payment}\nMoneda de cotización: {currency}\nFecha límite: {deadline}\n\nIncluya precios unitarios y totales, país de origen, fabricante, cumplimiento técnico, plazo de entrega, validez de la oferta, detalles de embalaje y cualquier desviación de las especificaciones solicitadas. Adjunte las fichas técnicas y certificados pertinentes.\n\nAtentamente,\n{signature}",
+          letter: "Estimado equipo de ventas de {supplier}:\n\n{invitation} a presentar una cotización formal para las partidas del BOQ de esta solicitud. Revise cuidadosamente las descripciones, especificaciones, cantidades y requisitos de entrega.\n\nIndique precios unitarios y totales, país de origen, fabricante, cumplimiento técnico, plazo de entrega, validez de la oferta, embalaje y cualquier desviación o exclusión. Adjunte las fichas técnicas y certificados pertinentes.\n\nEnvíe su oferta antes del {deadline}. Si necesita una aclaración, indique el número de partida afectado y la información requerida.\n\nGracias por su participación. Esperamos recibir su oferta.\n\nAtentamente,\n{signature}",
+          invitationDirect: "{buyer} invita a su empresa",
+          invitationOnBehalf: "{platform} escribe en nombre de {buyer}{organization} e invita a su empresa",
+          incotermsFallback: "Indique el Incoterm que ofrece",
+          paymentFallback: "Indique las condiciones de pago propuestas",
+          deadlineFallback: "Indique la fecha más próxima en que puede presentar su oferta",
+          labels: { requestForQuotation: "SOLICITUD DE COTIZACIÓN", reference: "Referencia:", date: "Fecha:", to: "Para:", item: "Partida", description: "Descripción / especificación", quantity: "Cantidad", deliveryDestination: "Destino de entrega:", incoterms: "Incoterms:", paymentTerms: "Condiciones de pago:", quoteDeadline: "Fecha límite:", quotationCurrency: "Moneda de cotización:", preparedBy: "Preparado por", boqItems: "Partidas del BOQ" }
+        },
+        ru: {
+          title: "Запрос коммерческого предложения",
+          genericTitle: "Позиции ведомости объёмов",
+          email: "Уважаемая команда отдела продаж {supplier},\n\nПросим предоставить официальное коммерческое предложение по следующим позициям ведомости объёмов, запрос {ref}.\n\n{items}\n\nМесто поставки: {delivery}\nИнкотермс: {incoterms}\nУсловия оплаты: {payment}\nВалюта предложения: {currency}\nСрок подачи предложения: {deadline}\n\nУкажите цены за единицу и общую стоимость, страну происхождения, производителя, техническое соответствие, срок поставки, срок действия предложения, упаковку и любые отклонения от запрошенных спецификаций. Приложите соответствующие технические описания и сертификаты.\n\nС уважением,\n{signature}",
+          letter: "Уважаемая команда отдела продаж {supplier},\n\n{invitation} представить официальное предложение по позициям ведомости объёмов в этом запросе. Просим внимательно проверить описания, спецификации, количества и требования к поставке.\n\nУкажите цены за единицу и общую стоимость, страну происхождения, производителя, техническое соответствие, срок поставки, срок действия предложения, упаковку, а также любые отклонения или исключения. Приложите соответствующие технические описания и сертификаты.\n\nПросим направить предложение до {deadline}. Если нужны разъяснения, укажите номер соответствующей позиции и необходимые сведения.\n\nБлагодарим за участие и будем ждать ваше предложение.\n\nС уважением,\n{signature}",
+          invitationDirect: "{buyer} приглашает вашу компанию",
+          invitationOnBehalf: "{platform} обращается от имени {buyer}{organization} и приглашает вашу компанию",
+          incotermsFallback: "Укажите предлагаемый Инкотермс",
+          paymentFallback: "Укажите предлагаемые условия оплаты",
+          deadlineFallback: "Укажите ближайшую возможную дату подачи предложения",
+          labels: { requestForQuotation: "ЗАПРОС ПРЕДЛОЖЕНИЯ", reference: "Номер:", date: "Дата:", to: "Кому:", item: "Позиция", description: "Описание / спецификация", quantity: "Количество", deliveryDestination: "Место поставки:", incoterms: "Инкотермс:", paymentTerms: "Условия оплаты:", quoteDeadline: "Срок подачи:", quotationCurrency: "Валюта предложения:", preparedBy: "Подготовил", boqItems: "Ведомость объёмов" }
+        }
       };
 
       function value(id) { return document.getElementById(id).value.trim(); }
@@ -271,75 +379,49 @@
         };
       }
 
-      async function generateDrafts() {
-        const generation = ++translationGeneration;
-        const translationControls = ["refresh-drafts", "save-rfq-draft", "send-email-letter", "print-letter"]
-          .map((id) => document.getElementById(id));
-        const setTranslationPending = (pending) => translationControls.forEach((button) => { button.disabled = pending; });
+      function fillLocalTemplate(template, fields) {
+        return template.replace(/\{([A-Za-z]+)\}/g, (_, key) => fields[key] ?? "");
+      }
+
+      function generateDrafts() {
         const supplier = value("supplier-name") || "Supplier";
         const sender = selectedSender();
-        const ref = value("rfq-number");
         const language = value("correspondence-language");
+        const template = localDraftTemplates[language] || localDraftTemplates.en;
+        const ref = value("rfq-number");
+        const projectName = [packageData.project?.name, packageData.project?.project_name, packageData.project?.title]
+          .find((name) => typeof name === "string" && name.trim())?.trim();
         const title = language === "en"
           ? (value("rfq-title") || englishRfqTitle || defaultRfqTitle())
-          : (englishRfqTitle || defaultRfqTitle());
-        const deadline = value("quote-deadline") || "Please advise your earliest quotation date";
+          : `${template.title} — ${projectName || template.genericTitle}`;
+        const buyer = registeredUserName || value("buyer-name") || "Registered user";
+        const fields = {
+          supplier,
+          ref,
+          items: itemLines(packageData.items),
+          delivery: value("delivery-destination") || "—",
+          incoterms: value("incoterms") || template.incotermsFallback,
+          payment: value("payment-terms") || template.paymentFallback,
+          currency: value("currency") || "USD",
+          deadline: value("quote-deadline") || template.deadlineFallback,
+          signature: sender.signature,
+          buyer,
+          platform: platformName,
+          organization: buyerOrganizationName ? ` (${buyerOrganizationName})` : ""
+        };
+        fields.invitation = fillLocalTemplate(sender.onBehalf ? template.invitationOnBehalf : template.invitationDirect, fields);
+        documentLabels = { ...defaultDocumentLabels, ...template.labels };
         setValue("rfq-title", title);
-        const sourceDrafts = {
-          title,
-          subject: `${ref} — ${title}`,
-          email_body: `Dear ${supplier} Sales Team,\n\nPlease provide your formal quotation for the following BOQ items under RFQ ${ref}.\n\n{{BOQ_ITEMS}}\n\nDelivery destination: ${value("delivery-destination") || "To be confirmed"}\nIncoterms: ${value("incoterms") || "Please state your offered Incoterm"}\nPayment terms: ${value("payment-terms") || "Please state your proposed payment terms"}\nQuotation currency: ${value("currency") || "USD"}\nQuote deadline: ${deadline}\n\nPlease include unit and total prices, country of origin, manufacturer, technical compliance, lead time, quotation validity, packing details, and any deviations from the requested specifications. Please attach relevant product datasheets and certificates.\n\nRegards,\n${sender.signature}`,
-          letter_body: `Dear ${supplier} Sales Team,\n\n${sender.onBehalf ? `${platformName} is writing on behalf of ${registeredUserName || value("buyer-name") || "the registered user"}${buyerOrganizationName ? ` of ${buyerOrganizationName}` : ""} to invite your company` : `${registeredUserName || value("buyer-name") || "The buyer"} invites your company`} to submit a formal quotation for the bill of quantities listed in this request. Please review the descriptions, specifications, quantities, and delivery requirements carefully.\n\nPlease provide your unit and total prices, country of origin, manufacturer, technical compliance, delivery lead time, quotation validity, packing details, and any deviations or exclusions. Include relevant product data sheets and certificates with your offer.\n\nPlease submit your quotation by ${deadline}. If you need clarification, identify the affected BOQ item number and describe the information required.\n\nWe appreciate your participation and look forward to reviewing your offer.\n\nSincerely,\n${sender.signature}`,
-          items: packageData.items.map((item) => ({
-            item_number: item.item_number || "",
-            description: item.description || "",
-            technical_specification: item.technical_specification || "",
-            notes: item.notes || "",
-            quantity: item.quantity,
-            unit: item.unit
-          })),
-          labels: { ...defaultDocumentLabels }
-        };
-
-        const applyDrafts = (drafts, items = packageData.items, labels = defaultDocumentLabels) => {
-          translatedItems = items;
-          documentLabels = { ...defaultDocumentLabels, ...labels };
-          setValue("rfq-title", drafts.title);
-          setValue("email-subject", drafts.subject);
-          setValue("email-body", String(drafts.email_body || "").replace("{{BOQ_ITEMS}}", itemLines(items)));
-          setValue("letter-body", drafts.letter_body);
-          renderPreview();
-        };
-
-        applyDrafts(sourceDrafts);
-        const languageStatus = document.getElementById("draft-language-status");
-        if (language === "en") {
-          setTranslationPending(false);
-          languageStatus.textContent = "Drafts prepared in English. Review and edit them before sending.";
-          return;
-        }
-
-        setTranslationPending(true);
-        languageStatus.textContent = `Translating the email, formal letter, and BOQ descriptions to ${correspondenceLanguages[language]}…`;
-        try {
-          const result = await apiRequest("/api/v1/ai/correspondence/translate", {
-            method: "POST",
-            orgId,
-            body: { language, drafts: sourceDrafts }
-          });
-          if (generation !== translationGeneration) return;
-          if (!result.drafts || !Array.isArray(result.drafts.items) || result.drafts.items.length !== packageData.items.length) {
-            throw new Error("The translation service returned an incomplete draft.");
-          }
-          applyDrafts(result.drafts, result.drafts.items, result.drafts.labels);
-          languageStatus.textContent = `Drafts translated to ${correspondenceLanguages[language]}. Item numbers, specifications, quantities, and units are preserved; review the translated descriptions before sending.`;
-        } catch (error) {
-          if (generation === translationGeneration) {
-            languageStatus.textContent = `Translation to ${correspondenceLanguages[language]} failed. The drafts remain in English. ${error.message}`;
-          }
-        } finally {
-          if (generation === translationGeneration) setTranslationPending(false);
-        }
+        setValue("email-subject", `${ref} — ${title}`);
+        setValue("email-body", fillLocalTemplate(template.email, fields));
+        setValue("letter-body", fillLocalTemplate(template.letter, fields));
+        const rtl = language === "ar" || language === "ckb";
+        document.getElementById("letter-print").dir = rtl ? "rtl" : "ltr";
+        document.getElementById("email-body").dir = rtl ? "rtl" : "ltr";
+        document.getElementById("letter-body").dir = rtl ? "rtl" : "ltr";
+        document.getElementById("draft-language-status").textContent =
+          `Drafts generated locally in ${correspondenceLanguages[language] || "English"}. BOQ item descriptions and specifications remain as entered.`;
+        renderPreview();
       }
 
       function appendPreviewItems() {
@@ -350,7 +432,7 @@
         header.innerHTML = "<tr><th id='preview-label-item'></th><th id='preview-label-description'></th><th id='preview-label-quantity'></th></tr>";
         table.appendChild(header);
         const body = document.createElement("tbody");
-        (translatedItems || packageData.items).forEach((item) => {
+        packageData.items.forEach((item) => {
           const row = document.createElement("tr");
           [item.item_number || "—", [item.description, item.technical_specification, item.notes].filter(Boolean).join(" — "), `${item.quantity} ${item.unit}`].forEach((text) => {
             const cell = document.createElement("td");
@@ -509,7 +591,7 @@
           `${documentLabels.reference.replace(/:$/, "")}: ${value("rfq-number")}`,
           `${documentLabels.requestForQuotation}: ${value("rfq-title")}`,
           `${documentLabels.boqItems}:`,
-          itemLines(translatedItems || packageData.items),
+          itemLines(packageData.items),
           `${documentLabels.deliveryDestination.replace(/:$/, "")}: ${value("delivery-destination")}`,
           `${documentLabels.incoterms.replace(/:$/, "")}: ${value("incoterms") || "Please state your offered Incoterm"}`,
           `${documentLabels.paymentTerms.replace(/:$/, "")}: ${value("payment-terms") || "Please state your proposed payment terms"}`,

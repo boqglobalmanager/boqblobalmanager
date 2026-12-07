@@ -9,14 +9,12 @@ import {
   evaluateQuotationOffers,
   calculateImportLandedCost
 } from "../controllers/ai-procurement-controller.js";
-import { translateSupplierCorrespondence } from "../controllers/translation-controller.js";
 
 const router = Router();
 
 router.use(requireAuthAndOrg);
 
 router.post("/boq/extract", requirePermission("procurement.write"), extractBoqItemsWithAI);
-router.post("/correspondence/translate", requirePermission("procurement.write"), translateSupplierCorrespondence);
 router.post("/assistant/analyze", requirePermission("procurement.write"), analyzeAssistantRequest);
 router.get("/jobs", requirePermission("records.read"), getAiJobs);
 router.post("/quotations/evaluate", requirePermission("records.read"), evaluateQuotationOffers);
