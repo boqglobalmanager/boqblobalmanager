@@ -409,8 +409,16 @@ export async function searchWebSuppliersPayload(body, env = {}) {
       .slice(0, 6).forEach((item) => {
         const phraseQuery = item.searchPhrases.slice(0, 4).map((phrase) => `"${phrase}"`).join(" OR ");
         if (phraseQuery) {
+          // Keep alternatives inside the OR group. Repeating item.description
+          // after the group makes the original wording mandatory and defeats
+          // the expanded phrases (for example, "12 mm rebar").
+          const requiredTerms = [
+            item.technicalSpecification,
+            country,
+            "(supplier OR manufacturer OR exporter OR distributor OR wholesaler)"
+          ].filter(Boolean).join(" ");
           searches.push({
-            query: `(${phraseQuery}) ${item.technicalSpecification} ${country} (supplier OR manufacturer OR exporter OR distributor OR wholesaler)`.trim(),
+            query: `(${phraseQuery}) ${requiredTerms}`.trim(),
             country,
             item
           });
