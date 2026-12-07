@@ -236,8 +236,10 @@ function extractResponseText(data) {
     .find((content) => content.type === "output_text" && typeof content.text === "string")?.text || "";
 }
 
-async function expandSearchPhrasesWithAI(items) {
-  if (!process.env.OPENAI_API_KEY) return { items, usedAI: false, aiStatus: "not_configured" };
+async function expandSearchPhrasesWithAI(items, env = {}) {
+  const openAiKey = env.OPENAI_API_KEY || process.env.OPENAI_API_KEY;
+  const openAiModel = env.OPENAI_MODEL || process.env.OPENAI_MODEL || "gpt-4o-mini";
+  if (!openAiKey) return { items, usedAI: false, aiStatus: "not_configured" };
   if (!items.length) return { items, usedAI: false, aiStatus: "empty_input" };
 
   try {
@@ -245,10 +247,10 @@ async function expandSearchPhrasesWithAI(items) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`
+        Authorization: `Bearer ${openAiKey}`
       },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+        model: openAiModel,
         max_output_tokens: 600,
         text: { format: { type: "json_object" } },
         input: [
@@ -303,12 +305,14 @@ async function expandSearchPhrasesWithAI(items) {
   }
 }
 
-export async function searchWebSuppliers(req, res) {
-  const countries = Array.isArray(req.body?.countries) ? req.body.countries.slice(0, 4) : [];
-  const items = Array.isArray(req.body?.items) ? req.body.items.slice(0, 20) : [];
-  const keyword = String(req.body?.q || "").trim();
+export async function searchWebSuppliersPayload(body, env = {}) {
+  const countries = Array.isArray(body?.countries) ? body.countries.slice(0, 4) : [];
+  const items = Array.isArray(body?.items) ? body.items.slice(0, 20) : [];
+  const keyword = String(body?.q || "").trim();
 
-  if (!countries.length) return res.status(400).json({ error: "At least one supplier country is required." });
+  if (!countries.length) {
+    return { status: 400, payload: { error: "At least one supplier country is required." } };
+  }
 
   const baseItems = items.length
     ? items.map((item, index) => ({
@@ -325,7 +329,7 @@ export async function searchWebSuppliers(req, res) {
         technicalSpecification: "",
         searchPhrases: fallbackSearchPhrases(keyword)
       }].filter((item) => item.term);
-  const aiExpansion = await expandSearchPhrasesWithAI(baseItems.slice(0, 6));
+  const aiExpansion = await expandSearchPhrasesWithAI(baseItems.slice(0, 6), env);
   const searchItems = aiExpansion.items;
 
   const searches = [];
@@ -407,26 +411,37 @@ export async function searchWebSuppliers(req, res) {
   }));
 
   const results = Array.from(unique.values()).slice(0, 40);
-  return res.json({
-    suppliers: results,
-    live_web_search: true,
-    result_count: results.length,
-    search_expansion: aiExpansion.usedAI
-      ? "ai"
-      : searchItems.some((item) => item.searchPhrases.length > 1)
-        ? "industry_terms_fallback"
-        : "original_item_terms",
-    ai_status: aiExpansion.aiStatus,
-    search_diagnostics: {
-      attempted_requests: Math.min(seenQueries.size, 24),
-      successful_requests: successfulSearchRequests,
-      failed_requests: failedSearchRequests,
-      fallback_requests: duckduckgoRequests,
-      returned_sources: unique.size
-    },
-    search_plan: searchItems.map((item) => ({
-      item: item.description || keyword,
-      phrases: item.searchPhrases.slice(0, 4)
-    }))
+  return {
+    status: 200,
+    payload: {
+      suppliers: results,
+      live_web_search: true,
+      result_count: results.length,
+      search_expansion: aiExpansion.usedAI
+        ? "ai"
+        : searchItems.some((item) => item.searchPhrases.length > 1)
+          ? "industry_terms_fallback"
+          : "original_item_terms",
+      ai_status: aiExpansion.aiStatus,
+      search_diagnostics: {
+        attempted_requests: Math.min(seenQueries.size, 24),
+        successful_requests: successfulSearchRequests,
+        failed_requests: failedSearchRequests,
+        fallback_requests: duckduckgoRequests,
+        returned_sources: unique.size
+      },
+      search_plan: searchItems.map((item) => ({
+        item: item.description || keyword,
+        phrases: item.searchPhrases.slice(0, 4)
+      }))
+    }
+  };
+}
+
+export async function searchWebSuppliers(req, res) {
+  const result = await searchWebSuppliersPayload(req.body, {
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    OPENAI_MODEL: process.env.OPENAI_MODEL
   });
+  return res.status(result.status).json(result.payload);
 }

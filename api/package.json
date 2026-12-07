@@ -17,6 +17,9 @@
     "helmet": "7.1.0"
   },
   "devDependencies": {
-    "wrangler": "^4.86.0"
+    "wrangler": "4.86.0"
+  },
+  "overrides": {
+    "esbuild": "0.25.12"
   }
 }
