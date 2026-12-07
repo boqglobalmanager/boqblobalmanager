@@ -1,10 +1,29 @@
 import { createClient } from "@supabase/supabase-js";
 
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+let adminSupabaseInstance;
 
-export const adminSupabase = createClient(supabaseUrl, supabaseServiceKey, {
-  auth: { autoRefreshToken: false, persistSession: false }
+function getAdminSupabase() {
+  if (!adminSupabaseInstance) {
+    const supabaseUrl = process.env.SUPABASE_URL;
+    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!supabaseUrl || !supabaseServiceKey) {
+      throw new Error("Supabase backend credentials are not configured.");
+    }
+    adminSupabaseInstance = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: { autoRefreshToken: false, persistSession: false }
+    });
+  }
+  return adminSupabaseInstance;
+}
+
+// Initialize on the first database request so the Worker can be deployed before
+// its encrypted Supabase secrets are attached in Cloudflare.
+export const adminSupabase = new Proxy({}, {
+  get(_target, property) {
+    const client = getAdminSupabase();
+    const value = client[property];
+    return typeof value === "function" ? value.bind(client) : value;
+  }
 });
 
 async function getAuthenticatedUser(req) {
@@ -16,7 +35,7 @@ async function getAuthenticatedUser(req) {
     throw error;
   }
 
-  const { data, error } = await adminSupabase.auth.getUser(token);
+  const { data, error } = await getAdminSupabase().auth.getUser(token);
   if (error || !data?.user) {
     const authError = new Error("Invalid or expired session token");
     authError.status = 401;
@@ -49,7 +68,7 @@ export async function requireAuthAndOrg(req, res, next) {
       return res.status(400).json({ error: "Organization context is required" });
     }
 
-    const scopedSupabase = createClient(supabaseUrl, supabaseServiceKey, {
+    const scopedSupabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, {
       auth: { autoRefreshToken: false, persistSession: false },
       global: { headers: { Authorization: `Bearer ${token}` } }
     });

@@ -37,7 +37,32 @@ app.use(
     credentials: true
   })
 );
-app.use(express.json({ limit: "2mb" }));
+// A small JSON parser avoids Express body-parser's Node stream dependencies,
+// which are not available in the Cloudflare Workers runtime.
+app.use((req, res, next) => {
+  if (!/\bapplication\/json\b/i.test(req.headers["content-type"] || "")) return next();
+  let body = "";
+  let size = 0;
+  req.setEncoding("utf8");
+  req.on("data", (chunk) => {
+    size += Buffer.byteLength(chunk, "utf8");
+    if (size > 2 * 1024 * 1024) {
+      res.status(413).json({ error: "Request body exceeds the 2 MB limit" });
+      req.destroy();
+      return;
+    }
+    body += chunk;
+  });
+  req.on("end", () => {
+    try {
+      req.body = body ? JSON.parse(body) : {};
+      next();
+    } catch (_) {
+      res.status(400).json({ error: "Request body must contain valid JSON" });
+    }
+  });
+  req.on("error", next);
+});
 app.use(rateLimit({ windowMs: 60_000, maxRequests: 120 }));
 app.use(guardPromptInjection);
 

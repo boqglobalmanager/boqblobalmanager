@@ -3,11 +3,16 @@
   "name": "ironcrest-global-api",
   "main": "src/cloudflare-worker.js",
   "compatibility_date": "2026-12-05",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_flags": [
+    "nodejs_compat",
+    "nodejs_compat_populate_process_env",
+    "enable_nodejs_http_server_modules"
+  ],
   "workers_dev": true,
   "vars": {
     "NODE_ENV": "production",
-    "ALLOWED_ORIGINS": "https://boqglobalmanager.github.io,https://boqglobalmanager.com,https://www.boqglobalmanager.com",
+    "SUPABASE_URL": "https://frktpdjkkjzvgeshbcwo.supabase.co",
+    "ALLOWED_ORIGINS": "https://boqglobalmanager.github.io,https://boqglobalmanager.pages.dev,https://boqglobalmanager.com,https://www.boqglobalmanager.com",
     "OPENAI_MODEL": "gpt-4o-mini"
   }
 }
