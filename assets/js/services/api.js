@@ -46,12 +46,13 @@ export async function apiRequest(path, { method = "GET", body = null, orgId = nu
       body: body !== null && method !== "GET" ? JSON.stringify(body) : undefined
     });
   } catch (error) {
-    throw new Error(`Could not connect to API at ${baseUrl} from ${window.location.origin}. Check that the API is running and allows this local origin.`);
+    throw new Error(`Could not connect to API at ${baseUrl} from ${window.location.origin}. Verify the API is deployed, has CORS enabled for this origin, and the endpoint is reachable.`);
   }
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload.error || `Request failed with status ${response.status}`);
+    const detail = payload.message || payload.error;
+    throw new Error(detail || `Request failed with status ${response.status}`);
   }
   return payload;
 }
