@@ -180,9 +180,15 @@
       })();
     </script>
 
-    <script type="module" src="./assets/js/app.js"></script>
+    <script>
+      window.__ICG_ENV__ = Object.assign({}, window.__ICG_ENV__ || {}, {
+        PUBLIC_API_BASE_URL: "https://api.boqblobalmanager.com"
+      });
+    </script>
+
+    <script type="module" src="./assets/js/app.js?v=d048dba-runtime"></script>
     <script type="module">
-      import { getCurrentSession, signOutUser, listUserOrganizations } from "./assets/js/auth.js";
+      import { getCurrentSession, signOutUser, listUserOrganizations } from "./assets/js/auth.js?v=d048dba-runtime";
       import { APP_CONFIG } from "./assets/js/config.js";
       import { fetchProjects, createProject } from "./assets/js/modules/procurement.js";
       import {
