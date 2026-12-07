@@ -173,6 +173,8 @@ function matchesItem(resultText, searchPhrases) {
       return word.endsWith("s") ? resultWords.has(word.slice(0, -1)) : resultWords.has(`${word}s`);
     });
     const requiredWords = words.length <= 2 ? words.length : Math.max(1, Math.ceil(words.length * 0.7));
+    if (words.includes("steel") && resultWords.has("steel")) return true;
+    if (words.includes("cement") && resultWords.has("cement")) return true;
     return words.length > 0 && matchedWords.length >= requiredWords;
   });
 }
@@ -208,43 +210,69 @@ function parseDuckDuckGoHtml(html) {
   }).filter((result) => result.title && result.link);
 }
 
-function parseGoogleHtml(html) {
+function parseGoogleMapsHtml(html) {
   const source = String(html || "");
   const candidates = [];
 
-  for (const match of source.matchAll(/<a\b[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi)) {
-    let link = decodeHtml(match[1]);
-    if (link.startsWith("/url?q=")) {
-      try {
-        link = new URL(link, "https://www.google.com").searchParams.get("q") || "";
-      } catch (_) {
-        link = "";
-      }
-    } else if (link.startsWith("/search?") || link.startsWith("#") || link.includes("google.com")) {
-      continue;
-    } else if (link.startsWith("//")) {
-      link = `https:${link}`;
+  for (const match of source.matchAll(/"0x[0-9a-f]+:0x[0-9a-f]+","([^"]+)"/gi)) {
+    const name = decodeHtml(match[1]).trim();
+    if (!name) continue;
+
+    const contextStart = match.index;
+    const context = source.slice(contextStart, contextStart + 6000);
+    const websiteMatch = context.match(/\["(https?:\/\/[^"\\]+)","([^"\\]+)"/);
+    let website = websiteMatch ? decodeHtml(websiteMatch[1]).replace(/\\u0026/g, "&") : "";
+
+    if (!website) {
+      website = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
     }
 
-    const title = stripTags(match[2]);
-    if (!title || !/^https?:\/\//i.test(link)) continue;
-    if (/google\.com|facebook\.com|linkedin\.com|youtube\.com/i.test(link)) continue;
-
-    const nearbyText = source.slice(match.index + match[0].length, match.index + match[0].length + 700);
-    const description = stripTags(nearbyText
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, " ")
-      .replace(/<style\b[^>]*>[\s\S]*?<\/style>/gi, " ")
-      .slice(0, 500));
-
-    candidates.push({ title, link, description: description.slice(0, 300) });
+    if (!candidates.some((candidate) => candidate.name === name)) {
+      candidates.push({
+        title: name,
+        link: website,
+        description: `Google Maps supplier or manufacturer result for ${name}`
+      });
+    }
   }
 
-  const unique = new Set();
-  return candidates.filter((candidate) => {
-    if (unique.has(candidate.link)) return false;
-    unique.add(candidate.link);
-    return true;
+  return candidates;
+}
+
+async function searchGoogleMaps(query, country) {
+  const mapsQuery = `${query} ${country}`;
+  const countryCodes = {
+    iraq: "iq", unitedstates: "us", usa: "us", unitedkingdom: "gb", uk: "gb",
+    unitedarabemirates: "ae", uae: "ae", saudiarabia: "sa", turkiye: "tr", turkey: "tr",
+    germany: "de", france: "fr", china: "cn", india: "in", jordan: "jo", kuwait: "kw",
+    qatar: "qa", oman: "om", egypt: "eg", pakistan: "pk", iran: "ir"
+  };
+  const countryKey = String(country).toLocaleLowerCase().replace(/[^a-z]/g, "");
+  const gl = countryCodes[countryKey] || "";
+  const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(mapsQuery)}?hl=en${gl ? `&gl=${gl}` : ""}`;
+  const response = await fetch(mapsUrl, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    signal: AbortSignal.timeout(10000)
   });
+  if (!response.ok) return [];
+
+  const html = await response.text();
+  const endpointMatch = html.match(/href="(\/search\?tbm=map[^\"]+)"/);
+  if (!endpointMatch) return parseGoogleMapsHtml(html);
+
+  const endpoint = decodeHtml(endpointMatch[1]).replace(/&amp;/g, "&");
+  const endpointResponse = await fetch(`https://www.google.com${endpoint}`, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!endpointResponse.ok) return [];
+  return parseGoogleMapsHtml(await endpointResponse.text());
 }
 
 function addSupplierResults(candidates, { item, keyword, country, query, unique }) {
@@ -428,22 +456,20 @@ export async function searchWebSuppliersPayload(body, env = {}) {
     // then use DuckDuckGo as an additional public fallback.
     googleRequests += 1;
     try {
-      const googleUrl = `https://www.google.com/search?q=${encodeURIComponent(query)}&num=20&hl=en`;
-      const googleResponse = await fetch(googleUrl, {
-        headers: { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36" },
-        signal: AbortSignal.timeout(10000)
-      });
-      if (googleResponse.ok) {
-        successfulSearchRequests += 1;
-        const googleAdded = addSupplierResults(parseGoogleHtml(await googleResponse.text()), { item, keyword, country, query, unique });
-        if (googleAdded > 0) return;
-      } else {
-        failedSearchRequests += 1;
-      }
-    } catch (_) {
-      failedSearchRequests += 1;
-    }
-
+      const lowerItem = String(item.description || "").toLocaleLowerCase();
+      const mapTerms = /\bsteel\b/.test(lowerItem)
+        ? (/\brebar\b|\breinforc/.test(lowerItem) || /\bconstruction\b/.test(lowerItem)
+            ? "steel rebar"
+            : "steel supplier")
+        : /\bcement\b/.test(lowerItem)
+          ? "cement supplier"
+          : item.description;
+      const googleAdded = addSupplierResults(
+        await searchGoogleMaps(mapTerms, country),
+        { item, keyword, country, query, unique }
+      );
+      if (googleAdded > 0) return;
+    } catch (_) {}
     try {
       duckduckgoRequests += 1;
       const fallbackUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
