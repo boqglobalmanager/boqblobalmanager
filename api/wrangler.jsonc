@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "ironcrest-global-api",
+  "name": "api",
   "main": "src/cloudflare-worker.js",
   "compatibility_date": "2026-12-05",
   "compatibility_flags": [
@@ -12,7 +12,7 @@
   "vars": {
     "NODE_ENV": "production",
     "SUPABASE_URL": "https://frktpdjkkjzvgeshbcwo.supabase.co",
-    "ALLOWED_ORIGINS": "https://boqglobalmanager.github.io,https://boqglobalmanager.pages.dev,https://boqglobalmanager.com,https://www.boqglobalmanager.com",
+    "ALLOWED_ORIGINS": "https://boqglobalmanager.github.io,https://boqglobalmanager.pages.dev,https://boqglobalmanager.com,https://www.boqglobalmanager.com,https://boqblobalmanager.com",
     "OPENAI_MODEL": "gpt-4o-mini"
   }
 }
