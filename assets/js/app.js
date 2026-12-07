@@ -64,7 +64,7 @@ function initBrandAssets() {
     favicon.rel = "icon";
     document.head.appendChild(favicon);
   }
-  favicon.type = "image/svg+xml";
+  favicon.type = "image/png";
   const appScript = [...document.scripts].find((script) => /\/assets\/js\/app\.js(?:\?|$)/.test(script.src));
   favicon.href = appScript
     ? new URL(`../../${BRAND_CONFIG.logoMark}`, appScript.src).href

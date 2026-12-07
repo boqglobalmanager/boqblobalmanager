@@ -22,5 +22,5 @@ export const BRAND_CONFIG = Object.freeze({
     { code: "es", name: "Spanish", nativeName: "Español", dir: "ltr" },
     { code: "ru", name: "Russian", nativeName: "Русский", dir: "ltr" }
   ],
-  logoMark: "assets/images/boq-global-manager-mark.svg"
+  logoMark: "assets/images/boq-global-manager-logo.png"
 });
