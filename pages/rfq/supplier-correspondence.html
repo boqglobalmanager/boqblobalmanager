@@ -51,6 +51,20 @@
             </select>
           </label>
           <p id="sender-mode-description" style="color:var(--text-secondary);margin-top:0.4rem;"></p>
+          <label style="display:block;margin:0.8rem 0;">Supplier correspondence language
+            <select id="correspondence-language" style="display:block;width:100%;padding:0.55rem;margin-top:0.3rem;">
+              <option value="en">English</option>
+              <option value="ar">Arabic — العربية</option>
+              <option value="ckb">Kurdish Sorani — سۆرانی</option>
+              <option value="fr">French — Français</option>
+              <option value="de">German — Deutsch</option>
+              <option value="tr">Turkish — Türkçe</option>
+              <option value="zh-CN">Chinese — 简体中文</option>
+              <option value="es">Spanish — Español</option>
+              <option value="ru">Russian — Русский</option>
+            </select>
+          </label>
+          <p id="draft-language-status" role="status" style="color:var(--text-secondary);margin-top:0.4rem;">English drafts are prepared by default. Choose another language to translate both drafts; item numbers, specifications, quantities, and units are preserved.</p>
           <div class="field-grid">
             <label>Supplier company
               <input id="supplier-name" type="text" placeholder="Supplier company name" />
@@ -115,7 +129,7 @@
         </div>
 
         <div style="display:flex;gap:0.6rem;flex-wrap:wrap;margin:1rem 0;">
-          <button id="refresh-drafts" class="btn btn-secondary" type="button">Refresh Generated Text</button>
+          <button id="refresh-drafts" class="btn btn-secondary" type="button">Generate / Translate Drafts</button>
           <button id="save-rfq-draft" class="btn btn-primary" type="button">Save RFQ + Email Draft for Approval</button>
           <button id="send-email-letter" class="btn btn-primary" type="button">Send Email + Letter</button>
           <button id="print-letter" class="btn btn-secondary" type="button">Print / Save Letter as PDF</button>
@@ -128,18 +142,18 @@
     <article id="letter-print" class="letter-sheet">
       <header style="display:flex;justify-content:space-between;gap:1rem;border-bottom:2px solid #263b52;padding-bottom:0.8rem;">
         <div><strong id="preview-buyer-name">BOQ Global Manager</strong><div id="preview-representation"></div><div id="preview-buyer-email"></div></div>
-        <div style="text-align:right;"><strong>REQUEST FOR QUOTATION</strong><div>Reference: <span id="preview-rfq-number"></span></div><div>Date: <span id="preview-date"></span></div></div>
+        <div style="text-align:right;"><strong id="preview-label-rfq">REQUEST FOR QUOTATION</strong><div><span id="preview-label-reference">Reference:</span> <span id="preview-rfq-number"></span></div><div><span id="preview-label-date">Date:</span> <span id="preview-date"></span></div></div>
       </header>
-      <p style="margin-top:1.2rem;">To: <strong id="preview-supplier-name">Supplier</strong><br /><span id="preview-supplier-address"></span><br /><span id="preview-supplier-email"></span></p>
+      <p style="margin-top:1.2rem;"><span id="preview-label-to">To:</span> <strong id="preview-supplier-name">Supplier</strong><br /><span id="preview-supplier-address"></span><br /><span id="preview-supplier-email"></span></p>
       <h2 id="preview-rfq-title"></h2>
       <pre id="preview-letter-body"></pre>
       <div id="preview-items"></div>
-      <p><strong>Delivery destination:</strong> <span id="preview-destination"></span><br />
-        <strong>Incoterms:</strong> <span id="preview-incoterms"></span><br />
-        <strong>Payment terms:</strong> <span id="preview-payment"></span><br />
-        <strong>Quote deadline:</strong> <span id="preview-deadline"></span><br />
-        <strong>Quotation currency:</strong> <span id="preview-currency"></span></p>
-      <p>Prepared by <strong id="preview-signature-name"></strong><br /><span id="preview-signature-email"></span></p>
+      <p><strong id="preview-label-delivery">Delivery destination:</strong> <span id="preview-destination"></span><br />
+        <strong id="preview-label-incoterms">Incoterms:</strong> <span id="preview-incoterms"></span><br />
+        <strong id="preview-label-payment">Payment terms:</strong> <span id="preview-payment"></span><br />
+        <strong id="preview-label-deadline">Quote deadline:</strong> <span id="preview-deadline"></span><br />
+        <strong id="preview-label-currency">Quotation currency:</strong> <span id="preview-currency"></span></p>
+      <p><span id="preview-label-prepared">Prepared by</span> <strong id="preview-signature-name"></strong><br /><span id="preview-signature-email"></span></p>
     </article>
 
     <script type="module">
@@ -158,7 +172,38 @@
       let registeredUserName = "";
       let registeredUserEmail = "";
       let buyerOrganizationName = "";
+      let translatedItems = null;
+      let englishRfqTitle = "";
+      let translationGeneration = 0;
       const platformName = "BOQ Global Manager";
+      const defaultDocumentLabels = {
+        requestForQuotation: "REQUEST FOR QUOTATION",
+        reference: "Reference:",
+        date: "Date:",
+        to: "To:",
+        item: "Item",
+        description: "Description / specification",
+        quantity: "Quantity",
+        deliveryDestination: "Delivery destination:",
+        incoterms: "Incoterms:",
+        paymentTerms: "Payment terms:",
+        quoteDeadline: "Quote deadline:",
+        quotationCurrency: "Quotation currency:",
+        preparedBy: "Prepared by",
+        boqItems: "Bill of quantities"
+      };
+      let documentLabels = { ...defaultDocumentLabels };
+      const correspondenceLanguages = {
+        en: "English",
+        ar: "Arabic",
+        ckb: "Kurdish Sorani",
+        fr: "French",
+        de: "German",
+        tr: "Turkish",
+        "zh-CN": "Simplified Chinese",
+        es: "Spanish",
+        ru: "Russian"
+      };
 
       function value(id) { return document.getElementById(id).value.trim(); }
       function setValue(id, next) { document.getElementById(id).value = next || ""; }
@@ -191,8 +236,8 @@
         target.appendChild(table);
       }
 
-      function itemLines() {
-        return packageData.items.map((item) =>
+      function itemLines(items = packageData.items) {
+        return items.map((item) =>
           `${item.item_number || "-"}. ${item.description}${item.technical_specification ? ` — ${item.technical_specification}` : ""}${item.notes ? ` — Additional details: ${item.notes}` : ""} | ${item.quantity} ${item.unit}`
         ).join("\n");
       }
@@ -226,18 +271,75 @@
         };
       }
 
-      function generateDrafts() {
+      async function generateDrafts() {
+        const generation = ++translationGeneration;
+        const translationControls = ["refresh-drafts", "save-rfq-draft", "send-email-letter", "print-letter"]
+          .map((id) => document.getElementById(id));
+        const setTranslationPending = (pending) => translationControls.forEach((button) => { button.disabled = pending; });
         const supplier = value("supplier-name") || "Supplier";
         const sender = selectedSender();
         const ref = value("rfq-number");
-        const title = value("rfq-title") || defaultRfqTitle();
+        const language = value("correspondence-language");
+        const title = language === "en"
+          ? (value("rfq-title") || englishRfqTitle || defaultRfqTitle())
+          : (englishRfqTitle || defaultRfqTitle());
         const deadline = value("quote-deadline") || "Please advise your earliest quotation date";
-        const items = itemLines();
         setValue("rfq-title", title);
-        setValue("email-subject", `${ref} — ${title}`);
-        setValue("email-body", `Dear ${supplier} Sales Team,\n\nPlease provide your formal quotation for the items below under RFQ ${ref}.\n\n${items}\n\nDelivery destination: ${value("delivery-destination") || "To be confirmed"}\nIncoterms: ${value("incoterms") || "Please state your offered Incoterm"}\nPayment terms: ${value("payment-terms") || "Please state your proposed payment terms"}\nQuotation currency: ${value("currency") || "USD"}\nQuote deadline: ${deadline}\n\nPlease include unit and total prices, country of origin, manufacturer, technical compliance, lead time, quotation validity, packing details, and any deviations from the requested specifications. Please attach relevant product datasheets and certificates.\n\nRegards,\n${sender.signature}`);
-        setValue("letter-body", `Dear ${supplier} Sales Team,\n\n${sender.onBehalf ? `${platformName} is writing on behalf of ${registeredUserName || value("buyer-name") || "the registered user"}${buyerOrganizationName ? ` of ${buyerOrganizationName}` : ""} to invite your company` : `${registeredUserName || value("buyer-name") || "The buyer"} invites your company`} to submit a formal quotation for the bill of quantities listed in this request. Please review the descriptions, specifications, quantities, and delivery requirements carefully.\n\nPlease provide your unit and total prices, country of origin, manufacturer, technical compliance, delivery lead time, quotation validity, packing details, and any deviations or exclusions. Include relevant product data sheets and certificates with your offer.\n\nPlease submit your quotation by ${deadline}. If you need clarification, identify the affected BOQ item number and describe the information required.\n\nWe appreciate your participation and look forward to reviewing your offer.\n\nSincerely,\n${sender.signature}`);
-        renderPreview();
+        const sourceDrafts = {
+          title,
+          subject: `${ref} — ${title}`,
+          email_body: `Dear ${supplier} Sales Team,\n\nPlease provide your formal quotation for the following BOQ items under RFQ ${ref}.\n\n{{BOQ_ITEMS}}\n\nDelivery destination: ${value("delivery-destination") || "To be confirmed"}\nIncoterms: ${value("incoterms") || "Please state your offered Incoterm"}\nPayment terms: ${value("payment-terms") || "Please state your proposed payment terms"}\nQuotation currency: ${value("currency") || "USD"}\nQuote deadline: ${deadline}\n\nPlease include unit and total prices, country of origin, manufacturer, technical compliance, lead time, quotation validity, packing details, and any deviations from the requested specifications. Please attach relevant product datasheets and certificates.\n\nRegards,\n${sender.signature}`,
+          letter_body: `Dear ${supplier} Sales Team,\n\n${sender.onBehalf ? `${platformName} is writing on behalf of ${registeredUserName || value("buyer-name") || "the registered user"}${buyerOrganizationName ? ` of ${buyerOrganizationName}` : ""} to invite your company` : `${registeredUserName || value("buyer-name") || "The buyer"} invites your company`} to submit a formal quotation for the bill of quantities listed in this request. Please review the descriptions, specifications, quantities, and delivery requirements carefully.\n\nPlease provide your unit and total prices, country of origin, manufacturer, technical compliance, delivery lead time, quotation validity, packing details, and any deviations or exclusions. Include relevant product data sheets and certificates with your offer.\n\nPlease submit your quotation by ${deadline}. If you need clarification, identify the affected BOQ item number and describe the information required.\n\nWe appreciate your participation and look forward to reviewing your offer.\n\nSincerely,\n${sender.signature}`,
+          items: packageData.items.map((item) => ({
+            item_number: item.item_number || "",
+            description: item.description || "",
+            technical_specification: item.technical_specification || "",
+            notes: item.notes || "",
+            quantity: item.quantity,
+            unit: item.unit
+          })),
+          labels: { ...defaultDocumentLabels }
+        };
+
+        const applyDrafts = (drafts, items = packageData.items, labels = defaultDocumentLabels) => {
+          translatedItems = items;
+          documentLabels = { ...defaultDocumentLabels, ...labels };
+          setValue("rfq-title", drafts.title);
+          setValue("email-subject", drafts.subject);
+          setValue("email-body", String(drafts.email_body || "").replace("{{BOQ_ITEMS}}", itemLines(items)));
+          setValue("letter-body", drafts.letter_body);
+          renderPreview();
+        };
+
+        applyDrafts(sourceDrafts);
+        const languageStatus = document.getElementById("draft-language-status");
+        if (language === "en") {
+          setTranslationPending(false);
+          languageStatus.textContent = "Drafts prepared in English. Review and edit them before sending.";
+          return;
+        }
+
+        setTranslationPending(true);
+        languageStatus.textContent = `Translating the email, formal letter, and BOQ descriptions to ${correspondenceLanguages[language]}…`;
+        try {
+          const result = await apiRequest("/api/v1/ai/correspondence/translate", {
+            method: "POST",
+            orgId,
+            body: { language, drafts: sourceDrafts }
+          });
+          if (generation !== translationGeneration) return;
+          if (!result.drafts || !Array.isArray(result.drafts.items) || result.drafts.items.length !== packageData.items.length) {
+            throw new Error("The translation service returned an incomplete draft.");
+          }
+          applyDrafts(result.drafts, result.drafts.items, result.drafts.labels);
+          languageStatus.textContent = `Drafts translated to ${correspondenceLanguages[language]}. Item numbers, specifications, quantities, and units are preserved; review the translated descriptions before sending.`;
+        } catch (error) {
+          if (generation === translationGeneration) {
+            languageStatus.textContent = `Translation to ${correspondenceLanguages[language]} failed. The drafts remain in English. ${error.message}`;
+          }
+        } finally {
+          if (generation === translationGeneration) setTranslationPending(false);
+        }
       }
 
       function appendPreviewItems() {
@@ -245,10 +347,10 @@
         target.innerHTML = "";
         const table = document.createElement("table");
         const header = document.createElement("thead");
-        header.innerHTML = "<tr><th>Item</th><th>Description / specification</th><th>Quantity</th></tr>";
+        header.innerHTML = "<tr><th id='preview-label-item'></th><th id='preview-label-description'></th><th id='preview-label-quantity'></th></tr>";
         table.appendChild(header);
         const body = document.createElement("tbody");
-        packageData.items.forEach((item) => {
+        (translatedItems || packageData.items).forEach((item) => {
           const row = document.createElement("tr");
           [item.item_number || "—", [item.description, item.technical_specification, item.notes].filter(Boolean).join(" — "), `${item.quantity} ${item.unit}`].forEach((text) => {
             const cell = document.createElement("td");
@@ -282,6 +384,24 @@
         setText("preview-signature-email", sender.senderEmail || value("buyer-email"));
         document.getElementById("preview-letter-body").textContent = value("letter-body");
         appendPreviewItems();
+        const labelIds = {
+          requestForQuotation: "preview-label-rfq",
+          reference: "preview-label-reference",
+          date: "preview-label-date",
+          to: "preview-label-to",
+          item: "preview-label-item",
+          description: "preview-label-description",
+          quantity: "preview-label-quantity",
+          deliveryDestination: "preview-label-delivery",
+          incoterms: "preview-label-incoterms",
+          paymentTerms: "preview-label-payment",
+          quoteDeadline: "preview-label-deadline",
+          quotationCurrency: "preview-label-currency",
+          preparedBy: "preview-label-prepared"
+        };
+        Object.entries(labelIds).forEach(([key, id]) => {
+          document.getElementById(id).textContent = documentLabels[key];
+        });
       }
 
       function datePlusDays(days) {
@@ -326,11 +446,16 @@
         if (["registered_user", "ironcrest_on_behalf"].includes(savedSenderMode)) {
           setValue("sender-mode", savedSenderMode);
         }
+        const savedLanguage = window.sessionStorage.getItem("icg_supplier_correspondence_language");
+        if (Object.prototype.hasOwnProperty.call(correspondenceLanguages, savedLanguage)) {
+          setValue("correspondence-language", savedLanguage);
+        }
 
         const now = new Date();
         const stamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}-${String(now.getHours()).padStart(2, "0")}${String(now.getMinutes()).padStart(2, "0")}`;
         setValue("rfq-number", `ICG-RFQ-${stamp}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`);
-        setValue("rfq-title", defaultRfqTitle());
+        englishRfqTitle = defaultRfqTitle();
+        setValue("rfq-title", englishRfqTitle);
         setValue("quote-deadline", datePlusDays(14));
         if (projectDestination) setValue("delivery-destination", projectDestination);
         try {
@@ -349,6 +474,15 @@
       }
 
       document.getElementById("refresh-drafts").addEventListener("click", generateDrafts);
+      document.getElementById("correspondence-language").addEventListener("change", (event) => {
+        const language = event.target.value;
+        window.sessionStorage.setItem("icg_supplier_correspondence_language", language);
+        if (language === "en") setValue("rfq-title", englishRfqTitle || defaultRfqTitle());
+        generateDrafts();
+      });
+      document.getElementById("rfq-title").addEventListener("input", () => {
+        if (value("correspondence-language") === "en") englishRfqTitle = value("rfq-title");
+      });
       document.getElementById("sender-mode").addEventListener("change", () => {
         window.sessionStorage.setItem("icg_supplier_sender_mode", value("sender-mode"));
         document.getElementById("sender-mode-description").textContent = selectedSender().representation;
@@ -372,15 +506,15 @@
 
         const formalLetter = [
           value("letter-body"),
-          `RFQ reference: ${value("rfq-number")}`,
-          `RFQ title: ${value("rfq-title")}`,
-          "Bill of quantities:",
-          itemLines(),
-          `Delivery destination: ${value("delivery-destination")}`,
-          `Incoterms: ${value("incoterms") || "Please state your offered Incoterm"}`,
-          `Payment terms: ${value("payment-terms") || "Please state your proposed payment terms"}`,
-          `Quotation currency: ${value("currency") || "USD"}`,
-          `Quote deadline: ${value("quote-deadline") || "Please advise your earliest quotation date"}`
+          `${documentLabels.reference.replace(/:$/, "")}: ${value("rfq-number")}`,
+          `${documentLabels.requestForQuotation}: ${value("rfq-title")}`,
+          `${documentLabels.boqItems}:`,
+          itemLines(translatedItems || packageData.items),
+          `${documentLabels.deliveryDestination.replace(/:$/, "")}: ${value("delivery-destination")}`,
+          `${documentLabels.incoterms.replace(/:$/, "")}: ${value("incoterms") || "Please state your offered Incoterm"}`,
+          `${documentLabels.paymentTerms.replace(/:$/, "")}: ${value("payment-terms") || "Please state your proposed payment terms"}`,
+          `${documentLabels.quotationCurrency.replace(/:$/, "")}: ${value("currency") || "USD"}`,
+          `${documentLabels.quoteDeadline.replace(/:$/, "")}: ${value("quote-deadline") || "Please advise your earliest quotation date"}`
         ].join("\n\n");
         const combinedBody = `${value("email-body")}\n\n---------------- FORMAL LETTER ----------------\n\n${formalLetter}`;
         const confirmed = window.confirm(`Open your email app to send the email and formal letter to ${supplierEmail}?`);

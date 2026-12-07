@@ -28,7 +28,7 @@ domain.
 6. Set `PUBLIC_API_BASE_URL` in `assets/js/deployment-config.js` to the Worker origin
    only (without `/api/v1`), then commit and push so GitHub Pages redeploys the frontend.
 
-The Worker allows the GitHub Pages origin `https://ironcrestglobal.github.io` via its
+The Worker allows the GitHub Pages origin `https://boqglobalmanager.github.io` via its
 `ALLOWED_ORIGINS` setting. Update it if the frontend uses another Pages host.
 
 ## 1B. Host the Frontend on Cloudflare Pages
