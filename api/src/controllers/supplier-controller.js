@@ -239,7 +239,7 @@ function parseGoogleSearchHtml(html) {
   });
 }
 
-function parseGoogleMapsHtml(html) {
+function parseGoogleMapsHtml(html, searchTerms = "") {
   const source = String(html || "");
   const candidates = [];
 
@@ -260,7 +260,7 @@ function parseGoogleMapsHtml(html) {
       candidates.push({
         title: name,
         link: website,
-        description: `Google Maps supplier or manufacturer result for ${name}`
+        description: `Google Maps manufacturer, factory, mill, or supplier result for ${name}. Search terms: ${searchTerms}`
       });
     }
   }
@@ -290,7 +290,7 @@ async function searchGoogleMaps(query, country) {
 
   const html = await response.text();
   const endpointMatch = html.match(/href="(\/search\?tbm=map[^\"]+)"/);
-  if (!endpointMatch) return parseGoogleMapsHtml(html);
+  if (!endpointMatch) return parseGoogleMapsHtml(html, mapsQuery);
 
   const endpoint = decodeHtml(endpointMatch[1]).replace(/&amp;/g, "&");
   const endpointResponse = await fetch(`https://www.google.com${endpoint}`, {
@@ -301,7 +301,7 @@ async function searchGoogleMaps(query, country) {
     signal: AbortSignal.timeout(10000)
   });
   if (!endpointResponse.ok) throw new Error(`Google Maps returned HTTP ${endpointResponse.status}`);
-  return parseGoogleMapsHtml(await endpointResponse.text());
+  return parseGoogleMapsHtml(await endpointResponse.text(), mapsQuery);
 }
 
 async function searchGoogleWeb(query) {
@@ -484,7 +484,7 @@ export async function searchWebSuppliersPayload(body, env = {}) {
           const requiredTerms = [
             item.technicalSpecification,
             country,
-            "(supplier OR manufacturer OR exporter OR distributor OR wholesaler)"
+            "(manufacturer OR factory OR mill OR producer OR steelworks OR supplier OR exporter OR distributor OR wholesaler OR stockist)"
           ].filter(Boolean).join(" ");
           searches.push({
             query: `(${phraseQuery}) ${requiredTerms}`.trim(),
@@ -515,11 +515,11 @@ export async function searchWebSuppliersPayload(body, env = {}) {
     const lowerItem = String(item.description || "").toLocaleLowerCase();
     const mapTerms = /\bsteel\b/.test(lowerItem)
       ? (/\brebar\b|\breinforc/.test(lowerItem) || /\bconstruction\b/.test(lowerItem)
-          ? "steel rebar"
-          : "steel supplier")
+          ? "steel rebar manufacturer mill factory producer"
+          : "steel manufacturer mill factory producer")
       : /\bcement\b/.test(lowerItem)
-        ? "cement supplier"
-        : item.description;
+        ? "cement manufacturer factory producer"
+        : `${item.description} manufacturer factory producer supplier`;
 
     await Promise.all(selectedEngines.map(async (engine) => {
       const diagnostics = engineDiagnostics[engine];

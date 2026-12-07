@@ -101,7 +101,7 @@
               </fieldset>
               <button id="supplier-search-btn" class="btn btn-primary" type="submit">Search Selected Countries</button>
             </form>
-            <p id="supplier-search-status" style="margin-top: 0.75rem; color: var(--text-secondary);">Select one or more countries. Registered suppliers and evidence will be listed; price quotes require supplier responses.</p>
+            <p id="supplier-search-status" style="margin-top: 0.75rem; color: var(--text-secondary);">Select countries and search engines to find public suppliers, manufacturers, factories, and mills. Price quotes require supplier responses.</p>
             <div id="supplier-search-results" style="margin-bottom: 0.75rem;"></div>
 
             <hr style="margin: 1rem 0; border: 0; border-top: 1px solid var(--border-color);" />
@@ -580,10 +580,10 @@
             && Number(diagnostics.attempted_requests) > 0
             && Number(diagnostics.successful_requests) === 0;
           statusEl.textContent = suppliers.length
-            ? `${searchDetails}Found ${suppliers.length} public supplier source(s) for: ${searchedItemLabel}. Verify every result; prices are evidence snippets and may not be a formal quotation.`
+            ? `${searchDetails}Found ${suppliers.length} public supplier or manufacturer source(s) for: ${searchedItemLabel}. Verify every result; prices are evidence snippets and may not be a formal quotation.`
             : providerUnavailable
               ? `${searchDetails}Selected search engines could not be reached (${diagnostics.failed_requests || diagnostics.attempted_requests} request(s) failed). Try again shortly or select another engine.`
-              : `${searchDetails}No matching public supplier sources were returned for: ${searchedItemLabel}.${engineStats ? ` ${engineStats}.` : ""} Try another engine or broaden the product name/specification.`;
+              : `${searchDetails}No matching public supplier or manufacturer sources were returned for: ${searchedItemLabel}.${engineStats ? ` ${engineStats}.` : ""} Try another engine or broaden the product name/specification.`;
 
           suppliers.forEach((supplier) => {
             const card = document.createElement("article");
