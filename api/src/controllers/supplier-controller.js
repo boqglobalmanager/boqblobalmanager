@@ -210,6 +210,35 @@ function parseDuckDuckGoHtml(html) {
   }).filter((result) => result.title && result.link);
 }
 
+function parseGoogleSearchHtml(html) {
+  const source = String(html || "");
+  const anchors = [...source.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)];
+  return anchors.flatMap((match, index) => {
+    if (!/<h3\b/i.test(match[2])) return [];
+    const href = match[1].match(/\bhref=["']([^"']+)["']/i)?.[1] || "";
+    let link = decodeHtml(href);
+    try {
+      const parsed = new URL(link, "https://www.google.com");
+      if (/google\.com$/i.test(parsed.hostname) && /\/url$/.test(parsed.pathname)) {
+        link = parsed.searchParams.get("q") || parsed.searchParams.get("url") || "";
+      } else if (parsed.hostname === "www.google.com" || parsed.hostname === "google.com") {
+        return [];
+      } else {
+        link = parsed.href;
+      }
+    } catch (_) {
+      return [];
+    }
+    if (!/^https?:\/\//i.test(link)) return [];
+
+    const title = stripTags(match[2]);
+    const nextAnchorIndex = anchors[index + 1]?.index ?? source.length;
+    const resultTail = source.slice(match.index + match[0].length, nextAnchorIndex);
+    const description = stripTags(resultTail).slice(0, 600);
+    return title ? [{ title, link, description }] : [];
+  });
+}
+
 function parseGoogleMapsHtml(html) {
   const source = String(html || "");
   const candidates = [];
@@ -257,7 +286,7 @@ async function searchGoogleMaps(query, country) {
     },
     signal: AbortSignal.timeout(10000)
   });
-  if (!response.ok) return [];
+  if (!response.ok) throw new Error(`Google Maps returned HTTP ${response.status}`);
 
   const html = await response.text();
   const endpointMatch = html.match(/href="(\/search\?tbm=map[^\"]+)"/);
@@ -271,11 +300,44 @@ async function searchGoogleMaps(query, country) {
     },
     signal: AbortSignal.timeout(10000)
   });
-  if (!endpointResponse.ok) return [];
+  if (!endpointResponse.ok) throw new Error(`Google Maps returned HTTP ${endpointResponse.status}`);
   return parseGoogleMapsHtml(await endpointResponse.text());
 }
 
-function addSupplierResults(candidates, { item, keyword, country, query, unique }) {
+async function searchGoogleWeb(query) {
+  const url = `https://www.google.com/search?${new URLSearchParams({ q: query, num: "10" })}`;
+  const response = await fetch(url, {
+    headers: {
+      "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+      "Accept-Language": "en-US,en;q=0.9"
+    },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error(`Google Search returned HTTP ${response.status}`);
+  return parseGoogleSearchHtml(await response.text());
+}
+
+async function searchBing(query) {
+  const url = `https://www.bing.com/search?format=rss&q=${encodeURIComponent(query + " -facebook.com -linkedin.com")}`;
+  const response = await fetch(url, {
+    headers: { "User-Agent": "IRONCREST-GLOBAL-Procurement/1.0" },
+    signal: AbortSignal.timeout(10000)
+  });
+  if (!response.ok) throw new Error(`Bing returned HTTP ${response.status}`);
+  return parseBingRss(await response.text());
+}
+
+async function searchDuckDuckGo(query) {
+  const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
+  const response = await fetch(url, {
+    headers: { "User-Agent": "Mozilla/5.0 (compatible; IRONCREST-GLOBAL/1.0)" },
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error(`DuckDuckGo returned HTTP ${response.status}`);
+  return parseDuckDuckGoHtml(await response.text());
+}
+
+function addSupplierResults(candidates, { item, keyword, country, query, unique, source }) {
   let added = 0;
   for (const candidate of candidates) {
     const { title, link, description } = candidate;
@@ -291,7 +353,7 @@ function addSupplierResults(candidates, { item, keyword, country, query, unique 
         matched_item: item.description || keyword,
         snippet: description,
         price: priceMatch ? priceMatch[0] : null,
-        source: "Public web search",
+        source: source || "Public web search",
         checked_at: new Date().toISOString()
       });
       added += 1;
@@ -377,10 +439,17 @@ async function expandSearchPhrasesWithAI(items, env = {}) {
 }
 
 export async function searchWebSuppliersPayload(body, env = {}) {
+  const supportedEngines = ["google_search", "google_maps", "bing", "duckduckgo"];
+  const selectedEngines = Array.isArray(body?.engines)
+    ? [...new Set(body.engines.filter((engine) => supportedEngines.includes(engine)))].slice(0, supportedEngines.length)
+    : supportedEngines;
   const countries = Array.isArray(body?.countries) ? body.countries.slice(0, 4) : [];
   const items = Array.isArray(body?.items) ? body.items.slice(0, 20) : [];
   const keyword = String(body?.q || "").trim();
 
+  if (!selectedEngines.length) {
+    return { status: 400, payload: { error: "Select at least one supported search engine." } };
+  }
   if (!countries.length) {
     return { status: 400, payload: { error: "At least one supplier country is required." } };
   }
@@ -428,10 +497,13 @@ export async function searchWebSuppliersPayload(body, env = {}) {
 
   const unique = new Map();
   const seenQueries = new Set();
-  let successfulSearchRequests = 0;
-  let failedSearchRequests = 0;
-  let duckduckgoRequests = 0;
-  let googleRequests = 0;
+  const engineDiagnostics = Object.fromEntries(selectedEngines.map((engine) => [engine, {
+    attempted: 0,
+    successful: 0,
+    failed: 0,
+    candidates: 0,
+    matched: 0
+  }]));
   const queuedSearches = searches.slice(0, 24).filter((search) => {
     if (seenQueries.has(search.query)) return false;
     seenQueries.add(search.query);
@@ -440,60 +512,42 @@ export async function searchWebSuppliersPayload(body, env = {}) {
 
   async function runSearch(search) {
     const { query, country, item } = search;
-    let bingCandidates = [];
-    try {
-      const url = `https://www.bing.com/search?format=rss&q=${encodeURIComponent(query + " -facebook.com -linkedin.com")}`;
-      const response = await fetch(url, {
-        headers: { "User-Agent": "IRONCREST-GLOBAL-Procurement/1.0" },
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!response.ok) {
-        failedSearchRequests += 1;
-      } else {
-        successfulSearchRequests += 1;
-        bingCandidates = parseBingRss(await response.text());
-      }
-    } catch (_) {
-      failedSearchRequests += 1;
-    }
+    const lowerItem = String(item.description || "").toLocaleLowerCase();
+    const mapTerms = /\bsteel\b/.test(lowerItem)
+      ? (/\brebar\b|\breinforc/.test(lowerItem) || /\bconstruction\b/.test(lowerItem)
+          ? "steel rebar"
+          : "steel supplier")
+      : /\bcement\b/.test(lowerItem)
+        ? "cement supplier"
+        : item.description;
 
-    const bingAdded = addSupplierResults(bingCandidates, { item, keyword, country, query, unique });
-    if (bingAdded > 0) return;
-
-    // Bing RSS may miss product-specific suppliers. Search Google HTML next,
-    // then use DuckDuckGo as an additional public fallback.
-    googleRequests += 1;
-    try {
-      const lowerItem = String(item.description || "").toLocaleLowerCase();
-      const mapTerms = /\bsteel\b/.test(lowerItem)
-        ? (/\brebar\b|\breinforc/.test(lowerItem) || /\bconstruction\b/.test(lowerItem)
-            ? "steel rebar"
-            : "steel supplier")
-        : /\bcement\b/.test(lowerItem)
-          ? "cement supplier"
-          : item.description;
-      const googleAdded = addSupplierResults(
-        await searchGoogleMaps(mapTerms, country),
-        { item, keyword, country, query, unique }
-      );
-      if (googleAdded > 0) return;
-    } catch (_) {}
-    try {
-      duckduckgoRequests += 1;
-      const fallbackUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-      const response = await fetch(fallbackUrl, {
-        headers: { "User-Agent": "Mozilla/5.0 (compatible; IRONCREST-GLOBAL/1.0)" },
-        signal: AbortSignal.timeout(8000)
-      });
-      if (!response.ok) {
-        failedSearchRequests += 1;
-        return;
+    await Promise.all(selectedEngines.map(async (engine) => {
+      const diagnostics = engineDiagnostics[engine];
+      diagnostics.attempted += 1;
+      try {
+        const candidates = engine === "google_search"
+          ? await searchGoogleWeb(query)
+          : engine === "google_maps"
+            ? await searchGoogleMaps(mapTerms, country)
+            : engine === "bing"
+              ? await searchBing(query)
+              : await searchDuckDuckGo(query);
+        diagnostics.successful += 1;
+        diagnostics.candidates += candidates.length;
+        diagnostics.matched += addSupplierResults(candidates, {
+          item,
+          keyword,
+          country,
+          query,
+          unique,
+          source: engine === "google_search" ? "Google Search"
+            : engine === "google_maps" ? "Google Maps"
+              : engine === "bing" ? "Bing" : "DuckDuckGo"
+        });
+      } catch (_) {
+        diagnostics.failed += 1;
       }
-      successfulSearchRequests += 1;
-      addSupplierResults(parseDuckDuckGoHtml(await response.text()), { item, keyword, country, query, unique });
-    } catch (_) {
-      failedSearchRequests += 1;
-    }
+    }));
   }
 
   let nextSearchIndex = 0;
@@ -507,6 +561,9 @@ export async function searchWebSuppliersPayload(body, env = {}) {
   }));
 
   const results = Array.from(unique.values()).slice(0, 40);
+  const attemptedRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.attempted, 0);
+  const successfulRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.successful, 0);
+  const failedRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.failed, 0);
   return {
     status: 200,
     payload: {
@@ -520,11 +577,10 @@ export async function searchWebSuppliersPayload(body, env = {}) {
           : "original_item_terms",
       ai_status: aiExpansion.aiStatus,
       search_diagnostics: {
-        attempted_requests: Math.min(seenQueries.size, 24),
-        successful_requests: successfulSearchRequests,
-        failed_requests: failedSearchRequests,
-        google_requests: googleRequests,
-        fallback_requests: duckduckgoRequests,
+        attempted_requests: attemptedRequests,
+        successful_requests: successfulRequests,
+        failed_requests: failedRequests,
+        engines: engineDiagnostics,
         returned_sources: unique.size
       },
       search_plan: searchItems.map((item) => ({

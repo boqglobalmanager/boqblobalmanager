@@ -90,6 +90,15 @@
               <p id="supplier-country-count" style="margin:0.25rem 0; font-size:0.85rem;">Selected: 0 / 4</p>
               <div id="supplier-country-selections" style="display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.75rem;"></div>
               <p><input id="supplier-search-query" type="text" placeholder="Item or supplier keyword" style="width: 100%; padding: 0.45rem;" /></p>
+              <fieldset style="margin:0 0 0.75rem; padding:0.65rem; border:1px solid var(--border-color); border-radius:0.5rem;">
+                <legend style="padding:0 0.3rem;">Search engines</legend>
+                <div style="display:flex; gap:0.5rem 1rem; flex-wrap:wrap;">
+                  <label><input type="checkbox" name="supplier-search-engine" value="google_search" checked /> Google Search</label>
+                  <label><input type="checkbox" name="supplier-search-engine" value="google_maps" checked /> Google Maps</label>
+                  <label><input type="checkbox" name="supplier-search-engine" value="bing" checked /> Bing</label>
+                  <label><input type="checkbox" name="supplier-search-engine" value="duckduckgo" checked /> DuckDuckGo</label>
+                </div>
+              </fieldset>
               <button id="supplier-search-btn" class="btn btn-primary" type="submit">Search Selected Countries</button>
             </form>
             <p id="supplier-search-status" style="margin-top: 0.75rem; color: var(--text-secondary);">Select one or more countries. Registered suppliers and evidence will be listed; price quotes require supplier responses.</p>
@@ -502,6 +511,8 @@
         const resultsEl = document.getElementById("supplier-search-results");
         const searchButton = document.getElementById("supplier-search-btn");
         const query = document.getElementById("supplier-search-query").value.trim().toLowerCase();
+        const selectedEngines = Array.from(document.querySelectorAll('input[name="supplier-search-engine"]:checked'))
+          .map((input) => input.value);
 
         if (!selectedCountries.length) {
           statusEl.textContent = "Select at least one country using the Add button, then search.";
@@ -514,6 +525,11 @@
           return;
         }
 
+        if (!selectedEngines.length) {
+          statusEl.textContent = "Select at least one search engine.";
+          return;
+        }
+
         searchButton.disabled = true;
         searchButton.textContent = "Searching...";
         statusEl.textContent = `Searching for: ${searchedItemLabel}. Supplier countries: ${selectedCountries.join(", ")}...`;
@@ -522,6 +538,7 @@
         try {
           const response = await searchWebSuppliers({
             countries: selectedCountries,
+            engines: selectedEngines,
             q: query,
             items: selectedBoqItems.map((item) => ({
               description: item.description,
@@ -550,14 +567,23 @@
               : aiStatusMessages[response.ai_status] || "Using common industry terms";
           const searchDetails = searchPlanText ? `${searchMethodText}: ${searchPlanText}. ` : `${searchMethodText}. `;
           const diagnostics = response.search_diagnostics || {};
+          const engineNames = {
+            google_search: "Google Search",
+            google_maps: "Google Maps",
+            bing: "Bing",
+            duckduckgo: "DuckDuckGo"
+          };
+          const engineStats = Object.entries(diagnostics.engines || {})
+            .map(([engine, stats]) => `${engineNames[engine] || engine}: ${stats.matched || 0} matched / ${stats.candidates || 0} parsed`)
+            .join(", ");
           const providerUnavailable = !suppliers.length
             && Number(diagnostics.attempted_requests) > 0
             && Number(diagnostics.successful_requests) === 0;
           statusEl.textContent = suppliers.length
             ? `${searchDetails}Found ${suppliers.length} public supplier source(s) for: ${searchedItemLabel}. Verify every result; prices are evidence snippets and may not be a formal quotation.`
             : providerUnavailable
-              ? `${searchDetails}The public search provider did not return usable results (${diagnostics.failed_requests || diagnostics.attempted_requests} request(s) failed). Try again shortly or use a different country.`
-              : `${searchDetails}No matching public supplier sources were found for: ${searchedItemLabel}. The search included supplier, manufacturer, exporter, distributor, and wholesaler terms. Try another supplier country or add product standards/specifications.`;
+              ? `${searchDetails}Selected search engines could not be reached (${diagnostics.failed_requests || diagnostics.attempted_requests} request(s) failed). Try again shortly or select another engine.`
+              : `${searchDetails}No matching public supplier sources were returned for: ${searchedItemLabel}.${engineStats ? ` ${engineStats}.` : ""} Try another engine or broaden the product name/specification.`;
 
           suppliers.forEach((supplier) => {
             const card = document.createElement("article");
@@ -581,6 +607,13 @@
             location.textContent = supplier.country ? `Country: ${supplier.country}` : "Country: public result";
             card.appendChild(location);
             card.appendChild(document.createElement("br"));
+
+            if (supplier.source) {
+              const source = document.createElement("small");
+              source.textContent = `Found via ${supplier.source}`;
+              card.appendChild(source);
+              card.appendChild(document.createElement("br"));
+            }
 
             const price = document.createElement("small");
             price.textContent = supplier.price
