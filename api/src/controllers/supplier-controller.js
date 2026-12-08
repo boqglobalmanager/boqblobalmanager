@@ -325,7 +325,8 @@ async function searchGoogleWeb(query) {
 }
 
 async function searchBing(query) {
-  const url = `https://www.bing.com/search?format=rss&q=${encodeURIComponent(query + " -facebook.com -linkedin.com")}`;
+  const commercialExclusions = "-facebook.com -linkedin.com -youtube.com -wikipedia.org -reddit.com -quora.com -\\.edu -university -college -blog -news";
+  const url = `https://www.bing.com/search?format=rss&q=${encodeURIComponent(query + " " + commercialExclusions)}`;
   const response = await fetch(url, {
     headers: { "User-Agent": "IRONCREST-GLOBAL-Procurement/1.0" },
     signal: AbortSignal.timeout(10000)
@@ -361,6 +362,8 @@ function addSupplierResults(candidates, { item, keyword, country, query, unique,
   for (const candidate of candidates) {
     const { title, link, description, official_website, maps_url } = candidate;
     if (!title || !link || !/^https?:\/\//i.test(link) || /facebook\.com|linkedin\.com|youtube\.com/i.test(link)) continue;
+    if (isEducationalOrInformationalPage(title, link, description)) continue;
+    if (source !== "Google Maps" && !isCommercialSupplierPage(title, link, description)) continue;
     if (!matchesItem(`${title} ${description}`, item.searchPhrases)) continue;
     const priceMatch = description.match(/(?:USD|EUR|GBP|[$€£])\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?|[0-9][0-9,]*(?:\.[0-9]{1,2})?\s*(?:USD|EUR|GBP)/i);
     if (!unique.has(link)) {
@@ -550,11 +553,12 @@ export async function searchWebSuppliersPayload(body, env = {}) {
         ? "cement manufacturer factory producer"
         : `${item.description} manufacturer factory producer`;
 
-    const providerQuery = /\bcement\b/.test(lowerItem)
+    const commercialExclusions = "-wikipedia -reddit -quora -youtube -university -college -school -course -article -blog -forum -news -magazine -what-is";
+    const providerQuery = (/cement/.test(lowerItem)
       ? `Portland cement manufacturer factory supplier ${country}`
       : /\bsteel\b/.test(lowerItem)
         ? `steel rebar manufacturer mill supplier ${country}`
-        : `${item.description} manufacturer factory supplier ${country}`;
+        : `${item.description} manufacturer factory supplier ${country}`) + ` ${commercialExclusions}`;
 
     await Promise.all(selectedEngines.map(async (engine) => {
       const diagnostics = engineDiagnostics[engine];
@@ -692,4 +696,17 @@ function parseDuckDuckGoLiteHtml(html) {
     }
   }
   return candidates;
+}
+
+function isEducationalOrInformationalPage(title, link, description) {
+  const text = `${title} ${link} ${description}`.toLocaleLowerCase();
+  const blockedDomains = /(wikipedia\.org|\.edu(?:\.|\/)|\.ac\.(uk|ae|iq)|university|college|school|courses?|researchgate|scholar\.google|britannica\.com|scribd\.com|slideshare\.net|reddit\.com|quora\.com|medium\.com|blogspot\.com|wordpress\.com)/i;
+  const informationalTitles = /(what is|what are|definition|meaning of|history of|learn about|study guide|course|article|wiki|journal|news|magazine|how to|explained|tutorial|thesis|literature review)/i;
+  return blockedDomains.test(text) || informationalTitles.test(`${title} ${description}`);
+}
+
+function isCommercialSupplierPage(title, link, description) {
+  if (isEducationalOrInformationalPage(title, link, description)) return false;
+  const text = `${title} ${link} ${description}`.toLocaleLowerCase();
+  return /(supplier|manufacturer|factory|mill|producer|steelworks|exporter|distributor|wholesaler|stockist|trading|industries|industrial|cement plant|steel company|company|catalog|products?|buy|buying|quotation|quotation|bulk|wholesale)/i.test(text);
 }
