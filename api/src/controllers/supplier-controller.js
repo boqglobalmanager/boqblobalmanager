@@ -616,9 +616,21 @@ export async function searchWebSuppliersPayload(body, env = {}) {
     }
   }));
 
-  const results = Array.from(unique.values())
+  const rankedResults = Array.from(unique.values())
     .sort((a, b) => (b.rank_score || 0) - (a.rank_score || 0) || a.name.localeCompare(b.name))
     .slice(0, 10);
+
+  const contactWorkerCount = Math.min(4, rankedResults.length);
+  let nextSupplierIndex = 0;
+  const results = await Promise.all(Array.from({ length: contactWorkerCount }, async () => {
+    const enriched = [];
+    while (nextSupplierIndex < rankedResults.length) {
+      const index = nextSupplierIndex++;
+      enriched.push(await enrichSupplierContacts(rankedResults[index]));
+    }
+    return enriched;
+  })).then((batches) => batches.flat()).catch(() => rankedResults);
+
   const attemptedRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.attempted, 0);
   const successfulRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.successful, 0);
   const failedRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.failed, 0);
@@ -709,4 +721,73 @@ function isCommercialSupplierPage(title, link, description) {
   if (isEducationalOrInformationalPage(title, link, description)) return false;
   const text = `${title} ${link} ${description}`.toLocaleLowerCase();
   return /(supplier|manufacturer|factory|mill|producer|steelworks|exporter|distributor|wholesaler|stockist|trading|industries|industrial|cement plant|steel company|company|catalog|products?|buy|buying|quotation|quotation|bulk|wholesale)/i.test(text);
+}
+
+function extractContactDetails(text, country, website) {
+  const source = String(text || "");
+  const emailMatch = source.match(/(?:mailto:)?([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i);
+  const telMatch = source.match(/tel:([^"'<>\s]+)/i);
+  const phoneCandidates = telMatch ? [telMatch[1]] : [...source.matchAll(/(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,5}\d{2,4}/g)].map((match) => match[0]);
+  const phone = phoneCandidates.find((candidate) => {
+    const digits = candidate.replace(/\D/g, "");
+    return digits.length >= 7 && digits.length <= 15;
+  }) || "";
+  const addressMatch = source.match(/(?:address|office|head office|location|city)\s*:?\s*([^\n<]{8,180})/i);
+  return {
+    email: emailMatch ? emailMatch[1].toLowerCase() : "",
+    phone: phone,
+    address: addressMatch ? addressMatch[1].replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim() : country,
+    website: website || ""
+  };
+}
+
+async function enrichSupplierContacts(supplier) {
+  const url = supplier.official_website || supplier.website;
+  if (!/^https?:\/\//i.test(url) || /google\.com\/maps/i.test(url)) {
+    return { ...supplier, ...extractContactDetails(supplier.snippet, supplier.country, url) };
+  }
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; BOQGlobalManager/1.0)" },
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!response.ok) {
+      return { ...supplier, ...extractContactDetails(supplier.snippet, supplier.country, url) };
+    }
+    const html = await response.text();
+    let details = extractContactDetails(`${html.replace(/<[^>]*>/g, " ")} ${supplier.snippet}`, supplier.country, url);
+
+    if (!details.email || !details.phone) {
+      let base;
+      try { base = new URL(url); } catch (_) { base = null; }
+      if (base) {
+        const contactPaths = ["/contact", "/contact-us", "/en/contact", "/en/contact-us"];
+        for (const contactPath of contactPaths) {
+          if (details.email && details.phone) break;
+          try {
+            const contactUrl = new URL(contactPath, base.origin).toString();
+            const contactResponse = await fetch(contactUrl, {
+              headers: { "User-Agent": "Mozilla/5.0 (compatible; BOQGlobalManager/1.0)" },
+              signal: AbortSignal.timeout(3000)
+            });
+            if (!contactResponse.ok) continue;
+            const contactHtml = await contactResponse.text();
+            const contactDetails = extractContactDetails(contactHtml.replace(/<[^>]*>/g, " "), supplier.country, url);
+            details = {
+              email: details.email || contactDetails.email,
+              phone: details.phone || contactDetails.phone,
+              address: contactDetails.address && contactDetails.address !== supplier.country
+                ? contactDetails.address
+                : details.address,
+              website: url
+            };
+          } catch (_) {}
+        }
+      }
+    }
+
+    return { ...supplier, ...details, official_website: url };
+  } catch (_) {
+    return { ...supplier, ...extractContactDetails(supplier.snippet, supplier.country, url) };
+  }
 }

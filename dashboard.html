@@ -695,6 +695,26 @@
               card.appendChild(document.createElement("br"));
             }
 
+            if (supplier.email) {
+              const email = document.createElement("a");
+              email.href = `mailto:${supplier.email}`;
+              email.textContent = `Email: ${supplier.email}`;
+              card.appendChild(email);
+              card.appendChild(document.createElement("br"));
+            }
+            if (supplier.phone) {
+              const phone = document.createElement("span");
+              phone.textContent = `Phone: ${supplier.phone}`;
+              card.appendChild(phone);
+              card.appendChild(document.createElement("br"));
+            }
+            if (supplier.address) {
+              const address = document.createElement("small");
+              address.textContent = `Address: ${supplier.address}`;
+              card.appendChild(address);
+              card.appendChild(document.createElement("br"));
+            }
+
             resultsEl.appendChild(card);
           });
         } catch (error) {
@@ -998,9 +1018,11 @@
             name: supplierOverride.name,
             country: supplierOverride.country,
             website: supplierOverride.website,
-            source: supplierOverride.source,
-            matched_item: supplierOverride.matched_item,
-            address: supplierOverride.country || ""
+            official_website: supplierOverride.official_website,
+            maps_url: supplierOverride.maps_url,
+            email: supplierOverride.email,
+            phone: supplierOverride.phone,
+            address: supplierOverride.address || supplierOverride.country || "",
           } : null,
           prepared_at: new Date().toISOString()
         }));

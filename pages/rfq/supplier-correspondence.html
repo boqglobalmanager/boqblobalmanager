@@ -75,6 +75,12 @@
             <label>Supplier address
               <input id="supplier-address" type="text" placeholder="City, country" />
             </label>
+            <label>Supplier website
+              <input id="supplier-website" type="url" placeholder="https://supplier.example" />
+            </label>
+            <label>Supplier phone
+              <input id="supplier-phone" type="tel" placeholder="+ country code phone" />
+            </label>
             <label>RFQ reference
               <input id="rfq-number" type="text" required />
             </label>
@@ -516,7 +522,10 @@
         const projectDestination = [packageData.project?.destination_city, packageData.project?.destination_country].filter(Boolean).join(", ");
         if (packageData.supplier) {
           document.getElementById("supplier-name").value = packageData.supplier.name || "";
+          document.getElementById("supplier-email").value = packageData.supplier.email || "";
           document.getElementById("supplier-address").value = packageData.supplier.address || packageData.supplier.country || "";
+          document.getElementById("supplier-website").value = packageData.supplier.official_website || packageData.supplier.website || "";
+          document.getElementById("supplier-phone").value = packageData.supplier.phone || "";
           if (!projectDestination) {
             document.getElementById("delivery-destination").value = packageData.supplier.country || "";
           }
