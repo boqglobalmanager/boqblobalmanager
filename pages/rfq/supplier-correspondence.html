@@ -514,7 +514,16 @@
           return;
         }
         const projectDestination = [packageData.project?.destination_city, packageData.project?.destination_country].filter(Boolean).join(", ");
-        packageStatus.textContent = `Loaded ${packageData.items.length} BOQ item(s)${projectDestination ? ` for delivery to ${projectDestination}` : ""}. Enter the supplier contact and delivery destination, then review both drafts.`;
+        if (packageData.supplier) {
+          document.getElementById("supplier-name").value = packageData.supplier.name || "";
+          document.getElementById("supplier-address").value = packageData.supplier.address || packageData.supplier.country || "";
+          if (!projectDestination) {
+            document.getElementById("delivery-destination").value = packageData.supplier.country || "";
+          }
+          packageStatus.textContent = `Selected supplier: ${packageData.supplier.name}. Loaded ${packageData.items.length} BOQ item(s)${projectDestination ? ` for delivery to ${projectDestination}` : ""}. Enter or verify the supplier email before preparing drafts.`;
+        } else {
+          packageStatus.textContent = `Loaded ${packageData.items.length} BOQ item(s)${projectDestination ? ` for delivery to ${projectDestination}` : ""}. Enter the supplier contact and delivery destination, then review both drafts.`;
+        }
         renderItems();
 
         try {

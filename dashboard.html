@@ -574,7 +574,12 @@
             duckduckgo: "DuckDuckGo"
           };
           const engineStats = Object.entries(diagnostics.engines || {})
-            .map(([engine, stats]) => `${engineNames[engine] || engine}: ${stats.matched || 0} matched / ${stats.candidates || 0} parsed`)
+            .map(([engine, stats]) => {
+              const failure = stats.failed
+                ? `, ${stats.failed} failed${stats.errors?.length ? ` (${stats.errors.join("; ")})` : ""}`
+                : "";
+              return `${engineNames[engine] || engine}: ${stats.matched || 0} matched / ${stats.candidates || 0} parsed${failure}`;
+            })
             .join(", ");
           const providerUnavailable = !suppliers.length
             && Number(diagnostics.attempted_requests) > 0
@@ -582,14 +587,52 @@
           statusEl.textContent = suppliers.length
             ? `${searchDetails}Found ${suppliers.length} public supplier or manufacturer source(s) for: ${searchedItemLabel}. Verify every result; prices are evidence snippets and may not be a formal quotation.`
             : providerUnavailable
-              ? `${searchDetails}Selected search engines could not be reached (${diagnostics.failed_requests || diagnostics.attempted_requests} request(s) failed). Try again shortly or select another engine.`
+              ? `${searchDetails}Selected search engines could not be reached (${diagnostics.failed_requests || diagnostics.attempted_requests} request(s) failed). ${engineStats} Try again shortly or select a different engine.`
               : `${searchDetails}No matching public supplier or manufacturer sources were returned for: ${searchedItemLabel}.${engineStats ? ` ${engineStats}.` : ""} Try another engine or broaden the product name/specification.`;
 
-          suppliers.forEach((supplier) => {
+          resultsEl.innerHTML = "";
+          window.__icgSelectedSearchSupplier = null;
+          if (suppliers.length) {
+            const selectionBar = document.createElement("div");
+            selectionBar.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;padding:0.75rem;margin-bottom:0.75rem;border:1px solid var(--border-color);border-radius:0.5rem;";
+            const selectionLabel = document.createElement("span");
+            selectionLabel.id = "selected-supplier-label";
+            selectionLabel.textContent = `Showing the best ${Math.min(10, suppliers.length)} result(s). Select one supplier.`;
+            const prepareSelected = document.createElement("button");
+            prepareSelected.type = "button";
+            prepareSelected.className = "btn btn-primary";
+            prepareSelected.id = "prepare-selected-supplier";
+            prepareSelected.textContent = "Prepare Supplier Contact";
+            prepareSelected.disabled = true;
+            prepareSelected.addEventListener("click", () => {
+              const supplier = window.__icgSelectedSearchSupplier;
+              if (supplier) continueToSupplierCorrespondence(null, supplier);
+            });
+            selectionBar.append(selectionLabel, prepareSelected);
+            resultsEl.appendChild(selectionBar);
+          }
+
+          suppliers.slice(0, 10).forEach((supplier, index) => {
             const card = document.createElement("article");
             card.className = "card";
             card.style.padding = "0.75rem";
             card.style.marginBottom = "0.5rem";
+
+            const selector = document.createElement("label");
+            selector.style.cssText = "display:flex;align-items:flex-start;gap:0.5rem;cursor:pointer;margin-bottom:0.35rem;";
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "selected-search-supplier";
+            radio.value = String(index);
+            radio.addEventListener("change", () => {
+              window.__icgSelectedSearchSupplier = supplier;
+              document.getElementById("selected-supplier-label").textContent = `Selected: ${supplier.name}`;
+              document.getElementById("prepare-selected-supplier").disabled = false;
+            });
+            const rank = document.createElement("strong");
+            rank.textContent = `#${index + 1}`;
+            selector.append(radio, rank);
+            card.appendChild(selector);
 
             const name = document.createElement("strong");
             name.textContent = supplier.name || "Supplier result";
@@ -637,6 +680,7 @@
               link.textContent = "Open supplier source";
               card.appendChild(link);
             }
+
             resultsEl.appendChild(card);
           });
         } catch (error) {
@@ -918,7 +962,7 @@
         continueToSupplierCorrespondence();
       });
 
-      function continueToSupplierCorrespondence(itemsOverride = null) {
+      function continueToSupplierCorrespondence(itemsOverride = null, supplierOverride = null) {
         if (!currentBoqItems.length && !itemsOverride?.length) return;
         const selectedProject = currentProjects.find((project) => project.id === document.getElementById("boq-project-select").value);
         const selectedItems = itemsOverride?.length ? itemsOverride : selectedBoqItemIds.size
@@ -936,6 +980,14 @@
             destination_city: selectedProject.destination_city,
             destination_country: selectedProject.destination_country
           } : null,
+          supplier: supplierOverride ? {
+            name: supplierOverride.name,
+            country: supplierOverride.country,
+            website: supplierOverride.website,
+            source: supplierOverride.source,
+            matched_item: supplierOverride.matched_item,
+            address: supplierOverride.country || ""
+          } : null,
           prepared_at: new Date().toISOString()
         }));
         window.location.href = "./pages/rfq/supplier-correspondence.html";
@@ -943,6 +995,16 @@
 
       document.getElementById("continue-to-correspondence-btn").addEventListener("click", () => {
         continueToSupplierCorrespondence();
+      });
+
+      document.getElementById("supplier-search-results").addEventListener("change", (e) => {
+        const target = e.target.closest("article");
+        if (!target) return;
+        const selected = target.querySelector('input[type="radio"]:checked');
+        const allRadios = document.querySelectorAll('input[name="selected-search-supplier"]');
+        allRadios.forEach((radio) => {
+          if (radio !== selected) radio.checked = false;
+        });
       });
     </script>
   </body>

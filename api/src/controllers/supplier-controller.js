@@ -345,8 +345,14 @@ function addSupplierResults(candidates, { item, keyword, country, query, unique,
     if (!matchesItem(`${title} ${description}`, item.searchPhrases)) continue;
     const priceMatch = description.match(/(?:USD|EUR|GBP|[$€£])\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?|[0-9][0-9,]*(?:\.[0-9]{1,2})?\s*(?:USD|EUR|GBP)/i);
     if (!unique.has(link)) {
+      const name = title.replace(/\s[-|].*$/, "").slice(0, 180);
+      const text = `${name} ${description}`.toLocaleLowerCase();
+      const rankScore = (source === "Google Maps" ? 40 : source === "Google Search" ? 35 : source === "Bing" ? 25 : 20)
+        + (/manufacturer|factory|mill|producer|steelworks|supplier|exporter|distributor|stockist/i.test(text) ? 20 : 0)
+        + (priceMatch ? 10 : 0)
+        + (/https?:\/\//i.test(link) ? 5 : 0);
       unique.set(link, {
-        name: title.replace(/\s[-|].*$/, "").slice(0, 180),
+        name,
         website: link,
         country,
         query,
@@ -354,6 +360,7 @@ function addSupplierResults(candidates, { item, keyword, country, query, unique,
         snippet: description,
         price: priceMatch ? priceMatch[0] : null,
         source: source || "Public web search",
+        rank_score: rankScore,
         checked_at: new Date().toISOString()
       });
       added += 1;
@@ -502,7 +509,8 @@ export async function searchWebSuppliersPayload(body, env = {}) {
     successful: 0,
     failed: 0,
     candidates: 0,
-    matched: 0
+    matched: 0,
+    errors: []
   }]));
   const queuedSearches = searches.slice(0, 24).filter((search) => {
     if (seenQueries.has(search.query)) return false;
@@ -544,8 +552,11 @@ export async function searchWebSuppliersPayload(body, env = {}) {
             : engine === "google_maps" ? "Google Maps"
               : engine === "bing" ? "Bing" : "DuckDuckGo"
         });
-      } catch (_) {
+      } catch (error) {
         diagnostics.failed += 1;
+        const reason = String(error.message || error.name || "Request failed").slice(0, 160);
+        if (!diagnostics.errors.includes(reason)) diagnostics.errors.push(reason);
+        console.warn(`Supplier discovery ${engine} request failed: ${reason}`);
       }
     }));
   }
@@ -560,7 +571,9 @@ export async function searchWebSuppliersPayload(body, env = {}) {
     }
   }));
 
-  const results = Array.from(unique.values()).slice(0, 40);
+  const results = Array.from(unique.values())
+    .sort((a, b) => (b.rank_score || 0) - (a.rank_score || 0) || a.name.localeCompare(b.name))
+    .slice(0, 10);
   const attemptedRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.attempted, 0);
   const successfulRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.successful, 0);
   const failedRequests = Object.values(engineDiagnostics).reduce((sum, value) => sum + value.failed, 0);
