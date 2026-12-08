@@ -672,13 +672,27 @@
               card.appendChild(document.createElement("br"));
             }
 
-            if (supplier.website) {
-              const link = document.createElement("a");
-              link.href = supplier.website;
-              link.target = "_blank";
-              link.rel = "noopener noreferrer";
-              link.textContent = "Open supplier source";
-              card.appendChild(link);
+            if (supplier.official_website || supplier.website) {
+              const officialUrl = supplier.official_website || (!String(supplier.website).includes("google.com/maps") ? supplier.website : "");
+              if (officialUrl) {
+                const link = document.createElement("a");
+                link.href = officialUrl;
+                link.target = "_blank";
+                link.rel = "noopener noreferrer";
+                link.textContent = "Visit supplier official website";
+                card.appendChild(link);
+                card.appendChild(document.createElement("br"));
+              }
+            }
+
+            if (supplier.maps_url || String(supplier.website).includes("google.com/maps")) {
+              const mapsLink = document.createElement("a");
+              mapsLink.href = supplier.maps_url || supplier.website;
+              mapsLink.target = "_blank";
+              mapsLink.rel = "noopener noreferrer";
+              mapsLink.textContent = "View supplier on Google Maps";
+              card.appendChild(mapsLink);
+              card.appendChild(document.createElement("br"));
             }
 
             resultsEl.appendChild(card);

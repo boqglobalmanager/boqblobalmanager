@@ -233,8 +233,7 @@ function parseGoogleSearchHtml(html) {
 
     const title = stripTags(match[2]);
     const nextAnchorIndex = anchors[index + 1]?.index ?? source.length;
-    const resultTail = source.slice(match.index + match[0].length, nextAnchorIndex);
-    const description = stripTags(resultTail).slice(0, 600);
+    const description = stripTags(source.slice(match.index + match[0].length, nextAnchorIndex)).slice(0, 600);
     return title ? [{ title, link, description }] : [];
   });
 }
@@ -248,18 +247,26 @@ function parseGoogleMapsHtml(html, searchTerms = "") {
     if (!name) continue;
 
     const contextStart = match.index;
-    const context = source.slice(contextStart, contextStart + 6000);
+    const context = source.slice(match.index, match.index + 50000);
     const websiteMatch = context.match(/\["(https?:\/\/[^"\\]+)","([^"\\]+)"/);
     let website = websiteMatch ? decodeHtml(websiteMatch[1]).replace(/\\u0026/g, "&") : "";
 
-    if (!website) {
-      website = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
-    }
+    const contextUrls = [...context.matchAll(/(?:https?:\\\/\\\/|https?:\/\/)[^"\\,\]\s]+/gi)]
+      .map((urlMatch) => decodeHtml(urlMatch[0]
+        .replace(/\\u0026/g, "&")
+        .replace(/\\u002F/g, "/")
+        .replace(/\\\//g, "/")))
+      .filter((url) => /^https?:\/\//i.test(url)
+        && !/google\.com|gstatic\.com|googleusercontent\.com|maps\.google/i.test(url));
+    const officialWebsite = contextUrls.find((url) => !/google\.com|gstatic\.com|googleusercontent\.com|maps/i.test(url)) || "";
+    const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(name)}`;
 
-    if (!candidates.some((candidate) => candidate.name === name)) {
+    if (!candidates.some((candidate) => candidate.title === name)) {
       candidates.push({
         title: name,
-        link: website,
+        link: officialWebsite || mapsUrl,
+        maps_url: mapsUrl,
+        official_website: officialWebsite,
         description: `Google Maps manufacturer, factory, mill, or supplier result for ${name}. Search terms: ${searchTerms}`
       });
     }
@@ -352,7 +359,7 @@ async function searchDuckDuckGo(query) {
 function addSupplierResults(candidates, { item, keyword, country, query, unique, source }) {
   let added = 0;
   for (const candidate of candidates) {
-    const { title, link, description } = candidate;
+    const { title, link, description, official_website, maps_url } = candidate;
     if (!title || !link || !/^https?:\/\//i.test(link) || /facebook\.com|linkedin\.com|youtube\.com/i.test(link)) continue;
     if (!matchesItem(`${title} ${description}`, item.searchPhrases)) continue;
     const priceMatch = description.match(/(?:USD|EUR|GBP|[$€£])\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?|[0-9][0-9,]*(?:\.[0-9]{1,2})?\s*(?:USD|EUR|GBP)/i);
@@ -365,7 +372,9 @@ function addSupplierResults(candidates, { item, keyword, country, query, unique,
         + (/https?:\/\//i.test(link) ? 5 : 0);
       unique.set(link, {
         name,
-        website: link,
+        website: official_website || link,
+        maps_url: maps_url || (source === "Google Maps" ? link : ""),
+        official_website: official_website || (source === "Google Maps" ? "" : link),
         country,
         query,
         matched_item: item.description || keyword,
