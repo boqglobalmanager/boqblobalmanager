@@ -328,13 +328,25 @@ async function searchBing(query) {
 }
 
 async function searchDuckDuckGo(query) {
-  const url = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-  const response = await fetch(url, {
-    headers: { "User-Agent": "Mozilla/5.0 (compatible; IRONCREST-GLOBAL/1.0)" },
-    signal: AbortSignal.timeout(8000)
-  });
-  if (!response.ok) throw new Error(`DuckDuckGo returned HTTP ${response.status}`);
-  return parseDuckDuckGoHtml(await response.text());
+  const urls = [
+    `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`,
+    `https://lite.duckduckgo.com/lite/?q=${encodeURIComponent(query)}`
+  ];
+  for (const url of urls) {
+    try {
+      const response = await fetch(url, {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; IRONCREST-GLOBAL/1.0)" },
+        signal: AbortSignal.timeout(8000)
+      });
+      if (!response.ok) continue;
+      const html = await response.text();
+      const candidates = url.includes("lite.duckduckgo")
+        ? parseDuckDuckGoLiteHtml(html)
+        : parseDuckDuckGoHtml(html);
+      if (candidates.length) return candidates;
+    } catch (_) {}
+  }
+  throw new Error("DuckDuckGo returned no parseable results");
 }
 
 function addSupplierResults(candidates, { item, keyword, country, query, unique, source }) {
@@ -527,26 +539,40 @@ export async function searchWebSuppliersPayload(body, env = {}) {
           : "steel manufacturer mill factory producer")
       : /\bcement\b/.test(lowerItem)
         ? "cement manufacturer factory producer"
-        : `${item.description} manufacturer factory producer supplier`;
+        : `${item.description} manufacturer factory producer`;
+
+    const providerQuery = /\bcement\b/.test(lowerItem)
+      ? `Portland cement manufacturer factory supplier ${country}`
+      : /\bsteel\b/.test(lowerItem)
+        ? `steel rebar manufacturer mill supplier ${country}`
+        : `${item.description} manufacturer factory supplier ${country}`;
 
     await Promise.all(selectedEngines.map(async (engine) => {
       const diagnostics = engineDiagnostics[engine];
       diagnostics.attempted += 1;
+
+      if ((engine === "google_search" || engine === "google_maps") && isGoogleCoolingDown()) {
+        diagnostics.failed += 1;
+        const reason = "Google temporarily rate-limited (429); alternate providers are being used";
+        if (!diagnostics.errors.includes(reason)) diagnostics.errors.push(reason);
+        return;
+      }
+
       try {
         const candidates = engine === "google_search"
-          ? await searchGoogleWeb(query)
+          ? await searchGoogleWeb(providerQuery)
           : engine === "google_maps"
             ? await searchGoogleMaps(mapTerms, country)
             : engine === "bing"
-              ? await searchBing(query)
-              : await searchDuckDuckGo(query);
+              ? await searchBing(providerQuery)
+              : await searchDuckDuckGo(providerQuery);
         diagnostics.successful += 1;
         diagnostics.candidates += candidates.length;
         diagnostics.matched += addSupplierResults(candidates, {
           item,
           keyword,
           country,
-          query,
+          query: providerQuery,
           unique,
           source: engine === "google_search" ? "Google Search"
             : engine === "google_maps" ? "Google Maps"
@@ -555,7 +581,13 @@ export async function searchWebSuppliersPayload(body, env = {}) {
       } catch (error) {
         diagnostics.failed += 1;
         const reason = String(error.message || error.name || "Request failed").slice(0, 160);
-        if (!diagnostics.errors.includes(reason)) diagnostics.errors.push(reason);
+        if ((engine === "google_search" || engine === "google_maps") && /HTTP 429|429/i.test(reason)) {
+          activateGoogleCooldown();
+          const cooldownReason = "Google temporarily rate-limited (HTTP 429); alternate providers are being used";
+          if (!diagnostics.errors.includes(cooldownReason)) diagnostics.errors.push(cooldownReason);
+        } else if (!diagnostics.errors.includes(reason)) {
+          diagnostics.errors.push(reason);
+        }
         console.warn(`Supplier discovery ${engine} request failed: ${reason}`);
       }
     }));
@@ -610,4 +642,45 @@ export async function searchWebSuppliers(req, res) {
     OPENAI_MODEL: process.env.OPENAI_MODEL
   });
   return res.status(result.status).json(result.payload);
+}
+
+const GOOGLE_PROVIDER_COOLDOWN_MS = 15 * 60 * 1000;
+const googleCooldownUntil = new Map();
+
+function isGoogleCoolingDown() {
+  const until = googleCooldownUntil.get("google") || 0;
+  if (until > Date.now()) return true;
+  googleCooldownUntil.delete("google");
+  return false;
+}
+
+function activateGoogleCooldown() {
+  googleCooldownUntil.set("google", Date.now() + GOOGLE_PROVIDER_COOLDOWN_MS);
+}
+
+function parseDuckDuckGoLiteHtml(html) {
+  const source = String(html || "");
+  const candidates = [];
+  for (const match of source.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi)) {
+    const attributes = match[1];
+    if (!/result-link|uddg=/i.test(attributes)) continue;
+    const hrefMatch = attributes.match(/href=["']([^"']+)["']/i);
+    if (!hrefMatch) continue;
+    let link = decodeHtml(hrefMatch[1]);
+    if (link.startsWith("//duckduckgo.com/l/?")) {
+      try {
+        link = new URL(`https:${link}`).searchParams.get("uddg") || "";
+      } catch (_) {
+        link = "";
+      }
+    } else if (link.startsWith("//")) {
+      link = `https:${link}`;
+    }
+    if (!/^https?:\/\//i.test(link)) continue;
+    const title = stripTags(match[2]);
+    if (title) {
+      candidates.push({ title, link });
+    }
+  }
+  return candidates;
 }
