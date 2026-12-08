@@ -362,8 +362,7 @@ function addSupplierResults(candidates, { item, keyword, country, query, unique,
   for (const candidate of candidates) {
     const { title, link, description, official_website, maps_url } = candidate;
     if (!title || !link || !/^https?:\/\//i.test(link) || /facebook\.com|linkedin\.com|youtube\.com/i.test(link)) continue;
-    if (isEducationalOrInformationalPage(title, link, description)) continue;
-    if (source !== "Google Maps" && !isCommercialSupplierPage(title, link, description)) continue;
+    if (!matchesSelectedCountry(title, link, description, country)) continue;
     if (!matchesItem(`${title} ${description}`, item.searchPhrases)) continue;
     const priceMatch = description.match(/(?:USD|EUR|GBP|[$€£])\s*[0-9][0-9,]*(?:\.[0-9]{1,2})?|[0-9][0-9,]*(?:\.[0-9]{1,2})?\s*(?:USD|EUR|GBP)/i);
     if (!unique.has(link)) {
@@ -726,17 +725,29 @@ function isCommercialSupplierPage(title, link, description) {
 function extractContactDetails(text, country, website) {
   const source = String(text || "");
   const emailMatch = source.match(/(?:mailto:)?([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})/i);
-  const telMatch = source.match(/tel:([^"'<>\s]+)/i);
-  const phoneCandidates = telMatch ? [telMatch[1]] : [...source.matchAll(/(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,5}\d{2,4}/g)].map((match) => match[0]);
+
+  const telMatch = source.match(/tel:([^"'<> -\s]+)/i);
+  const phoneCandidates = telMatch
+    ? [telMatch[1]]
+    : [...source.matchAll(/(?:\+\d{1,3}[\s.-]?)?(?:\(?\d{2,4}\)?[\s.-]?){2,5}\d{2,4}/g)].map((match) => match[0]);
   const phone = phoneCandidates.find((candidate) => {
     const digits = candidate.replace(/\D/g, "");
     return digits.length >= 7 && digits.length <= 15;
-  }) || "";
-  const addressMatch = source.match(/(?:address|office|head office|location|city)\s*:?\s*([^\n<]{8,180})/i);
+  })?.replace(/\s+/g, " ").trim() || "";
+
+  const cleanAddress = source.match(/(?:address|office|head office|location)\s*:?\s*([^\n<]{8,160})/i);
+  let address = "";
+  if (cleanAddress) {
+    const candidate = cleanAddress[1].replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim();
+    if (!/\d{7,}/.test(candidate) && !/@/.test(candidate) && /\b[A-Za-z]/.test(candidate)) {
+      address = candidate;
+    }
+  }
+
   return {
     email: emailMatch ? emailMatch[1].toLowerCase() : "",
-    phone: phone,
-    address: addressMatch ? addressMatch[1].replace(/&nbsp;/gi, " ").replace(/\s+/g, " ").trim() : country,
+    phone,
+    address: address || String(country || ""),
     website: website || ""
   };
 }
@@ -790,4 +801,24 @@ async function enrichSupplierContacts(supplier) {
   } catch (_) {
     return { ...supplier, ...extractContactDetails(supplier.snippet, supplier.country, url) };
   }
+}
+
+const COUNTRY_NAMES = [
+  "Turkey", "Turkiye", "Iraq", "Pakistan", "Iran", "Jordan", "UAE", "United Arab Emirates",
+  "Saudi Arabia", "Kuwait", "Oman", "Qatar", "Egypt", "India", "China", "Germany",
+  "France", "United Kingdom", "United States", "USA", "Russia"
+];
+
+function matchesSelectedCountry(title, link, description, selectedCountry) {
+  const resultText = `${title} ${link} ${description}`.toLocaleLowerCase();
+  const selected = String(selectedCountry || "").toLocaleLowerCase().replace(/[^a-z]/g, "");
+
+  for (const countryName of COUNTRY_NAMES) {
+    const normalizedName = countryName.toLocaleLowerCase().replace(/[^a-z]/g, "");
+    if (!normalizedName || normalizedName === selected) continue;
+    if (resultText.includes(normalizedName) || resultText.includes(countryName.toLocaleLowerCase())) {
+      return false;
+    }
+  }
+  return true;
 }
