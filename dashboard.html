@@ -606,9 +606,34 @@
             prepareSelected.disabled = true;
             prepareSelected.addEventListener("click", () => {
               const supplier = window.__icgSelectedSearchSupplier;
-              if (supplier) continueToSupplierCorrespondence(null, supplier);
+              if (supplier) {
+                continueToSupplierCorrespondence(null, supplier, true);
+              }
             });
-            selectionBar.append(selectionLabel, prepareSelected);
+
+            const actionGroup = document.createElement("div");
+            actionGroup.style.cssText = "display:flex;gap:0.5rem;flex-wrap:wrap;";
+
+            const clearSelected = document.createElement("button");
+            clearSelected.type = "button";
+            clearSelected.className = "btn btn-secondary";
+            clearSelected.textContent = "Clear Search";
+            clearSelected.addEventListener("click", () => {
+              window.__icgSelectedSearchSupplier = null;
+              if (window.__icgSelectedSupplierCountries?.clear) {
+                window.__icgSelectedSupplierCountries.clear();
+              }
+              const countrySelections = document.getElementById("supplier-country-selections");
+              if (countrySelections) countrySelections.innerHTML = "";
+              const countryCount = document.getElementById("supplier-country-count");
+              if (countryCount) countryCount.textContent = "Selected: 0 / 4";
+              document.getElementById("supplier-search-results").innerHTML = "";
+              document.getElementById("supplier-search-status").textContent = "Search cleared. Select countries and BOQ items to search again.";
+              document.getElementById("supplier-search-query").value = "";
+            });
+
+            actionGroup.append(clearSelected, prepareSelected);
+            selectionBar.append(selectionLabel, actionGroup);
             resultsEl.appendChild(selectionBar);
           }
 
@@ -694,6 +719,8 @@
               mapsLink.target = "_blank";
               mapsLink.rel = "noopener noreferrer";
               mapsLink.textContent = "View supplier on Google Maps";
+              mapsLink.style.color = "#0b63ce";
+              mapsLink.style.fontWeight = "600";
               card.appendChild(mapsLink);
               card.appendChild(document.createElement("br"));
             }
@@ -702,6 +729,7 @@
               const email = document.createElement("a");
               email.href = `mailto:${supplier.email}`;
               email.textContent = `Email: ${supplier.email}`;
+              email.style.color = "#0b63ce";
               card.appendChild(email);
               card.appendChild(document.createElement("br"));
             }
@@ -999,16 +1027,16 @@
         continueToSupplierCorrespondence();
       });
 
-      function continueToSupplierCorrespondence(itemsOverride = null, supplierOverride = null) {
+      function continueToSupplierCorrespondence(itemsOverride = null, supplierOverride = null, openInNewTab = false) {
         if (!currentBoqItems.length && !itemsOverride?.length) return;
         const selectedProject = currentProjects.find((project) => project.id === document.getElementById("boq-project-select").value);
         const selectedItems = itemsOverride?.length ? itemsOverride : selectedBoqItemIds.size
           ? currentBoqItems.filter((item) => selectedBoqItemIds.has(String(item.id)))
           : currentBoqItems;
-        window.sessionStorage.setItem("icg_supplier_correspondence_boq", JSON.stringify({
-        items: selectedItems.map(({ id, item_number, description, technical_specification, quantity, unit, notes }) => ({
-          id, item_number, description, technical_specification, quantity, unit, notes
-          })),
+        const correspondenceData = {
+          items: selectedItems.map(({ id, item_number, description, technical_specification, quantity, unit, notes }) => ({
+            id, item_number, description, technical_specification, quantity, unit, notes
+            })),
           organization_id: activeOrgId,
           project: selectedProject?.destination_city && selectedProject?.destination_country ? {
             id: selectedProject.id,
@@ -1028,8 +1056,14 @@
             address: supplierOverride.address || supplierOverride.country || "",
           } : null,
           prepared_at: new Date().toISOString()
-        }));
-        window.location.href = "./pages/rfq/supplier-correspondence.html";
+        };
+        window.sessionStorage.setItem("icg_supplier_correspondence_boq", JSON.stringify(correspondenceData));
+        window.localStorage.setItem("icg_supplier_correspondence_boq", JSON.stringify(correspondenceData));
+        if (openInNewTab) {
+          window.open("./pages/rfq/supplier-correspondence.html", "_blank", "noopener");
+        } else {
+          window.location.href = "./pages/rfq/supplier-correspondence.html";
+        }
       }
 
       document.getElementById("continue-to-correspondence-btn").addEventListener("click", () => {

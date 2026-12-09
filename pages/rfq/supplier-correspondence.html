@@ -323,8 +323,13 @@
       function setValue(id, next) { document.getElementById(id).value = next || ""; }
 
       function readPackage() {
-        try { return JSON.parse(window.sessionStorage.getItem("icg_supplier_correspondence_boq") || "null"); }
-        catch (_) { return null; }
+        try {
+          return JSON.parse(
+            window.sessionStorage.getItem("icg_supplier_correspondence_boq")
+            || window.localStorage.getItem("icg_supplier_correspondence_boq")
+            || "null"
+          );
+        } catch (_) { return null; }
       }
 
       function renderItems() {
